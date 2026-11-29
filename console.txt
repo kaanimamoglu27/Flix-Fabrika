@@ -1,0 +1,25 @@
+11-29 00:31:45.734  2132  2132 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+11-29 00:31:45.741  2132  2132 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+11-29 00:31:45.776  2132  2132 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+11-29 00:31:45.782  2132  2132 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+11-29 00:31:45.783  2132  2132 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+11-29 00:31:45.995  2132  2132 I Capacitor/Console: File:  - Line 2704 - Msg: onscript loading complete
+11-29 00:31:46.155  2132  2132 I Capacitor/Console: File:  - Line 5799 - Msg: Create CdvPurchase...
+11-29 00:31:53.884  2132  2132 I Capacitor/Console: File:  - Line 2493 - Msg: deviceready has not fired after 5 seconds.
+11-29 00:31:53.884  2132  2132 I Capacitor/Console: File:  - Line 2486 - Msg: Channel not fired: onDOMContentLoaded
+11-29 00:31:56.576  2132  2132 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+11-29 00:31:56.577  2132  2132 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+11-29 00:31:58.123  2132  2132 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+11-29 00:31:58.123  2132  2132 I Capacitor/Console: File:  - Line 333 - Msg: {"status":"NOT_REQUIRED","isConsentFormAvailable":true,"canRequestAds":true,"privacyOptionsRequirementStatus":"REQUIRED"}
+11-29 00:31:58.123  2132  2132 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+11-29 00:32:10.815  2132  2132 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+11-29 00:32:10.815  2132  2132 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+11-29 00:32:10.815  2132  2132 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+11-29 00:32:12.408  2132  2132 I chromium: [INFO:CONSOLE(1117)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1117)
+11-29 00:32:16.293  2132  2132 W Capacitor/Console: File: https://localhost/native-bridge.js - Line 68 - Msg: store error [object Object]
+11-29 00:32:23.205  2132  2132 I chromium: [INFO:CONSOLE(1110)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02 (1110)
+11-29 00:32:34.747  2132  2132 I chromium: [INFO:CONSOLE(1117)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1117)
+11-29 00:32:40.487  2132  2132 I Capacitor/Console: File:  - Line 333 - Msg: {"adUnitId":"ca-app-pub-3940256099942544/1033173712"}
+11-29 00:32:46.711  2132  2132 I chromium: [INFO:CONSOLE(556)] "Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261117_02.0/simid_player_core.js (556)
+11-29 00:32:46.711  2132  2132 I chromium: [INFO:CONSOLE(556)] "Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261117_02.0/simid_player_core.js (556)
+11-29 00:32:55.406  2132  2132 I Capacitor/Console: File:  - Line 333 - Msg: {"adUnitId":"ca-app-pub-3940256099942544/5224354917"}
