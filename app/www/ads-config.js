@@ -15,8 +15,9 @@ window.FLIX_ADS_CONFIG = {
     IOS_REWARDED: 'ca-app-pub-9939733946730095/2455639804',
     IOS_INTERSTITIAL: 'ca-app-pub-9939733946730095/2889599120',
     IOS_BANNER: '',
-    ANDROID_REWARDED: '',
-    ANDROID_INTERSTITIAL: '',
+    ANDROID_APP_ID: 'ca-app-pub-9939733946730095~2610287127',
+    ANDROID_REWARDED: 'ca-app-pub-9939733946730095/7615201798',
+    ANDROID_INTERSTITIAL: 'ca-app-pub-9939733946730095/3731797104',
     ANDROID_BANNER: ''
   },
   // Banner at the bottom of the home screen only (never during a run, never with "No Ads"). Off: the home screen's
