@@ -30,7 +30,21 @@ async function adRewarded() { if (adBusy) return 'busy'; adBusy = true; setPause
 async function adInter() { if (SV.noads || SV.vip || adBusy) return false; adBusy = true; setPaused(true); SFX.suspend(true);
   try { return window.FlixAds ? await window.FlixAds.showInterstitial() : await webAd('inter'); } finally { adBusy = false; setPaused(false); SFX.suspend(false); } }
 // ara reklam: eğitimden sonra, en sık AD.interEveryMin dakikada bir, sadece doğal molalarda (panel kapanınca, alan açılınca)
-export function maybeInter() { if (!tutDone() || SV.noads || SV.vip || panelOpen()) return; const now = Date.now(); if (!SV.lastInter) { SV.lastInter = now; return; } if (now - SV.lastInter < AD.interEveryMin * 60000) return; SV.lastInter = now; save(); adInter(); }
+// 2.6.2 (10 Ara 2026): ara reklam artık oyuncu ekrana dokunurken AÇILMAZ (AdMob tıklama oranı %88'di = geçersiz trafik riski).
+// Kural: parmak ekrandan kalkmış olmalı (en az 0,8 sn), sonra 1,2 sn'lik "Reklam arası" geçiş ekranı dokunuşları yutar, ardından reklam.
+let ptrDown = 0, lastUp = 0, gateOn = false;
+addEventListener('pointerdown', () => { ptrDown++; }, true);
+addEventListener('pointerup', () => { ptrDown = Math.max(0, ptrDown - 1); lastUp = Date.now(); }, true);
+addEventListener('pointercancel', () => { ptrDown = Math.max(0, ptrDown - 1); lastUp = Date.now(); }, true);
+const handsFree = () => ptrDown === 0 && Date.now() - lastUp > 800;
+function adGate(ms) { return new Promise((res) => { let g = document.getElementById('adGate');
+  if (!g) { g = document.createElement('div'); g.id = 'adGate'; g.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(14,22,48,.82);color:#fff;font:900 24px/1.2 system-ui,sans-serif;text-align:center;touch-action:none'; document.body.appendChild(g); }
+  g.textContent = LANG === 'en' ? 'Ad break…' : 'Reklam arası…'; g.style.display = 'flex';
+  const eat = (e) => { e.stopPropagation(); e.preventDefault(); }; g.addEventListener('pointerdown', eat, true);
+  setTimeout(() => { g.removeEventListener('pointerdown', eat, true); g.style.display = 'none'; res(); }, ms); }); }
+async function interWhenFree(tries = 0) { if (gateOn) return; if (!handsFree()) { if (tries < 40) setTimeout(() => interWhenFree(tries + 1), 500); return; }
+  if (panelOpen() || SV.noads || SV.vip) return; gateOn = true; try { SV.lastInter = Date.now(); save(); setPaused(true); await adGate(1200); if (handsFree()) await adInter(); } finally { gateOn = false; setPaused(false); } }
+export function maybeInter() { if (!tutDone() || SV.noads || SV.vip || panelOpen()) return; const now = Date.now(); if (!SV.lastInter) { SV.lastInter = now; return; } if (now - SV.lastInter < AD.interEveryMin * 60000) return; interWhenFree(); }
 function gemAdState() { const d = new Date().toDateString(); if (SV.ads.day !== d) { SV.ads.day = d; SV.ads.n = 0; } return { left: AD.gemAdsPerDay - SV.ads.n, wait: Math.max(0, SV.ads.last + AD.gemAdCooldownMin * 60000 - Date.now()) }; }
 const freeUpWait = () => Math.max(0, SV.freeUpLast + AD.freeUpCooldownMin * 60000 - Date.now());
 
