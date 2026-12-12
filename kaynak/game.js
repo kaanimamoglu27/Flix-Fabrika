@@ -67,7 +67,7 @@ const WRAP = document.getElementById('wrap') || document.body;
 const canvas = $('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 const DPR_MAX = Math.min(devicePixelRatio || 1, 2); let dpr = DPR_MAX, fpsAcc = 0, fpsN = 0, fpsT = 0; renderer.setPixelRatio(dpr);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; let shadowT = false; /* the shadow pass draws every second frame (nobody sees a 16 ms old shadow) */ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
 const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xaedcf2, 60, 120);
 { const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256; const c = cv.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#4aa8ea'); gr.addColorStop(0.55, '#9fd6f4'); gr.addColorStop(1, '#e8f6ff'); c.fillStyle = gr; c.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
@@ -164,7 +164,25 @@ export function makeFlix(col, s = 1) {
 }
 const RAW = ['feather', 'base', 'rubber', 'corn'], PRODS = ['toy', 'top', 'gift', 'plush', 'key', 'reject'];
 const isRaw = (o) => RAW.includes(o.userData.type), isProd = (o) => PRODS.includes(o.userData.type);
-function makeItem(type, col = 'dogal', v = 0) {
+// ---------------- fewer draw calls (2.6) ----------------
+// A worker was 108 separate meshes, a turkey 92: late in the game one frame needed ~5700 draw calls. fuse() joins the meshes of every
+// moving part (groups stay, so legs, arms, heads and bodies still move) that share a material. Same parts share one geometry.
+const FUSED = new Map();
+function fuse(root, keep = []) { const nodes = []; root.traverseVisible(o => { if (!o.isMesh) nodes.push(o); });
+  for (const n of nodes) { const B = new Map(), gone = [];
+    const take = (m, mat4) => { const ink = !!m.userData.noInk, k = m.material.uuid + (m.castShadow && !ink) + m.receiveShadow + m.renderOrder; if (!B.has(k)) B.set(k, []); B.get(k).push({ m, mat4, cast: m.castShadow && !ink }); for (const c of m.children) if (c.visible) { c.updateMatrix(); take(c, mat4.clone().multiply(c.matrix)); } };
+    for (const c of n.children) { let ok = c.isMesh && !c.isInstancedMesh && !Array.isArray(c.material) && c.visible && !keep.includes(c); if (!ok) continue; c.traverse(o => { if (!o.isMesh) ok = false; }); if (!ok) continue; gone.push(c); c.updateMatrix(); take(c, c.matrix.clone()); }
+    gone.forEach(c => n.remove(c));
+    for (const L of B.values()) { const f = L[0]; if (L.length === 1 && f.m.parent === null) { f.m.castShadow = f.cast; for (const c of f.m.children.slice()) f.m.remove(c); n.add(f.m); continue; }
+      const key = L.map(q => q.m.geometry.uuid + q.mat4.elements.map(x => x.toFixed(4)).join()).join('|'); let geo = FUSED.get(key);
+      if (!geo) { const idx = L.every(q => q.m.geometry.index); geo = mergeGeometries(L.map(q => { const g = !idx && q.m.geometry.index ? q.m.geometry.toNonIndexed() : q.m.geometry.clone(); for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal' && a !== 'uv') g.deleteAttribute(a); return g.applyMatrix4(q.mat4); })); FUSED.set(key, geo); }
+      const o = new THREE.Mesh(geo, f.m.material); o.castShadow = f.cast; o.receiveShadow = f.m.receiveShadow; o.renderOrder = f.m.renderOrder; if (f.m.userData.noInk) o.userData.noInk = true; n.add(o); } }
+  return root; }
+// for scenery that never moves: every mesh becomes a direct child, so whole shelves can be fused
+function flat(g) { const L = []; g.traverse(o => { if (o.isMesh && !o.parent.isMesh && o.parent !== g) L.push(o); }); g.updateMatrixWorld(true); L.forEach(o => g.attach(o)); return g; }
+const ITEMT = {}; // one fused model per product, copies share its geometry
+function makeItem(type, col = 'dogal', v = 0) { const t = ITEMT[type + col] || (ITEMT[type + col] = fuse(buildItem(type, col))), g = t.clone(); if (g.userData.ok) g.userData.v = v; return g; }
+function buildItem(type, col = 'dogal', v = 0) {
   const g = new THREE.Group(); g.userData.type = type; g.userData.col = col;
   if (type === 'feather') { [-0.25, 0, 0.25].forEach((r) => { const f = new THREE.Mesh(featherGeo, FM[col]); f.rotation.order = 'YXZ'; f.rotation.set(-Math.PI / 2, -Math.PI / 2 + r, 0); f.position.set(-0.32, 0.06, 0); f.castShadow = true; g.add(f); });
     const band = new THREE.Mesh(G('Cylinder', 0.06, 0.06, 0.1, 10), MT.red); band.rotation.z = Math.PI / 2; band.position.set(-0.2, 0.08, 0); g.add(band); }
@@ -296,7 +314,7 @@ function buildAtolye() { plotObjs.forEach(o => scene.remove(o)); plotObjs.length
   lights(atF.n, -6.0, 10.7, -5.2, 1.15); potTree(atF.n, -5.6, -4.5); potTree(atF.n, 10.3, -4.5); potTree(atF.e, 10.3, 5.6, 0.8); potTree(atF.w, -5.6, 4.6, 0.8);
   teaser = new THREE.Group(); scene.add(teaser);
   for (let i = 0; i < 6; i++) { const c = add(new THREE.ConeGeometry(0.25, 0.7, 12), M(0xff7a1a, { roughness: 0.5 }), teaser, 13.2, 0.35, -5 + i * 3.2); add(new THREE.CylinderGeometry(0.255, 0.27, 0.12, 12), MT.white, c, 0, 0.0, 0); }
-  sign('YAKINDA: YENİ SALON', '#0b2a5e', teaser, 17.5, 1.6, 0.5, 4.4); rb(0.2, 1.6, 0.2, MT.steel, teaser, 16.2, 0.8, 0.4); rb(0.2, 1.6, 0.2, MT.steel, teaser, 18.8, 0.8, 0.4);
+  sign('YENİ SALON', '#0b2a5e', teaser, 17.5, 1.6, 0.5, 4.4); rb(0.2, 1.6, 0.2, MT.steel, teaser, 16.2, 0.8, 0.4); rb(0.2, 1.6, 0.2, MT.steel, teaser, 18.8, 0.8, 0.4);
 }
 // stage 3: the left storage wing with the wall and wardrobe
 function buildDepo() { if (atF) { scene.remove(atF.w); atF.w = null; }
@@ -319,7 +337,7 @@ function buildBina() { if (atF) { if (atF.n) scene.remove(atF.n); if (atF.e) sce
   add(new THREE.PlaneGeometry(5.6, 2), M(0xffffff, { map: sg, transparent: true, roughness: 0.5 }), null, -6.75, 2.6, -7.24).castShadow = false;
   rb(0.15, 1.6, 0.15, MT.steel, null, -8.6, 1.4, -7.3); rb(0.15, 1.6, 0.15, MT.steel, null, -4.9, 1.4, -7.3);
   lights(null, 3.0, 10.6, -7.2, 1.7);
-  if (!farmPile) { farmGate = new THREE.Group(); scene.add(farmGate); for (let x = -2.3; x <= 2.31; x += 0.46) rb(0.1, 1.2, 0.1, MT.woodD, farmGate, x, 0.6, -7.5, 0.03); rb(4.8, 0.12, 0.12, MT.wood, farmGate, 0, 0.95, -7.5, 0.03); sign('ÇİFTLİK YAKINDA', '#2fa043', farmGate, 0, 1.55, -7.42, 2.6); }
+  if (!farmPile) { farmGate = new THREE.Group(); scene.add(farmGate); for (let x = -2.3; x <= 2.31; x += 0.46) rb(0.1, 1.2, 0.1, MT.woodD, farmGate, x, 0.6, -7.5, 0.03); rb(4.8, 0.12, 0.12, MT.wood, farmGate, 0, 0.95, -7.5, 0.03); sign('ÇİFTLİK', '#2fa043', farmGate, 0, 1.55, -7.42, 2.6); }
 }
 function buildFarm() { if (farmGate) { scene.remove(farmGate); farmGate = null; }
   add(new THREE.PlaneGeometry(22, 12), MT.grass, null, 0, 0.0, -14).rotation.x = -Math.PI / 2;
@@ -401,7 +419,7 @@ function buildAssembly(i, x, z) {
   inRing(x - 2.6, z, 'tüy + taban', 'bırak');
   const out = new Pile(x + 2.6, z, 'toy', 8, 2, 2, 0.95); markZone(out);
   const A = { g, top, arm: A1.a1, a2: A1.a2, arm2: A2.arm, arm2a: A2.a1, inF: [], inB: 0, out, inZone: new THREE.Vector3(x - 2.6, 0, z), t: 0, x, z, bufObjs: [], stars };
-  outl(g); asm.push(A); return A;
+  fuse(outl(g), [top]); asm.push(A); return A;
 }
 // ---- test playground: three kids kick-test FLIX at the same time before they can be sold ----
 const KIDX = [-1.15, 0, 1.15];
@@ -433,7 +451,7 @@ function buildTest() {
   inRing(5.4, 0.8, 'test için', 'bırak');
   const out = new Pile(7.6, 3.1, 'toy', 16, 2, 1, 1.0); markZone(out);
   REJ = new Pile(10.2, 3.1, 'reject', 8, 1, 2, 1.0); markZone(REJ, null, 0xff6a5a); floorText('HATALI', 10.2, 4.6, 1.2);
-  outl(g); TS = { g, body, lamp, stars, kids, swing: sw, q: [], t: 0, inZone: new THREE.Vector3(5.4, 0, 0.8), out, qObjs: [] };
+  fuse(outl(g), [body, lamp, sw]); TS = { g, body, lamp, stars, kids, swing: sw, q: [], t: 0, inZone: new THREE.Vector3(5.4, 0, 0.8), out, qObjs: [] };
 }
 const testBusy = () => TS.kids.some(k => k.cur);
 function syncTestQ() { TS.qObjs.forEach(o => scene.remove(o)); TS.qObjs = []; TS.q.slice(0, 4).forEach((o, k) => { const c = o.clone(); c.position.set(6.55, 0.92, 2.35 - k * 0.4); c.scale.setScalar(0.45); scene.add(c); TS.qObjs.push(c); }); }
@@ -648,7 +666,7 @@ function buildCounter(i, cx) {
     for (const s of [-1, 1]) { rb(0.09, 3.1, 0.09, MT.steel, ct, s * 3.05, 1.55, 0.55, 0.03); const f = add(new THREE.PlaneGeometry(0.6, 1.8), M(0xffffff, { map: fl, transparent: true, side: THREE.DoubleSide }), ct, s * 3.05 + 0.32, 2.15, 0.56); f.castShadow = false; ct.userData['flag' + (s > 0 ? 'R' : 'L')] = f; }
     for (const s of [-1, 1]) { add(G('Cylinder', 0.26, 0.2, 0.42, 12), MT.yel, ct, s * 3.0, 0.21, -0.55); add(G('Icosahedron', 0.36, 1), M(0x3fa84f, { flatShading: true }), ct, s * 3.0, 0.65, -0.55); }
     for (let k = 0; k < 3; k++) { const b = makeFlix(['dogal', 'mavi', 'sari'][k], 0.55); b.position.set(-2.1 + k * 0.32, 1.22, 0.45); b.rotation.y = 0.3; ct.add(b); } }
-  outl(ct); box(cx - 2.7, cx + 2.7, 13.2, 14.8); ct.userData.T = Math.random() * 6; flags.push(ct);
+  fuse(outl(ct), [ct.userData.flagL, ct.userData.flagR]); box(cx - 2.7, cx + 2.7, 13.2, 14.8); ct.userData.T = Math.random() * 6; flags.push(ct);
   const pile = new Pile(cx - 1.3, 14.0, 'toy', 12, 3, 1, 0.9); pile.base = 1.21; markZone(pile, new THREE.Vector3(cx, 0, 12.2));
   const cash = new Pile(cx + 2.6, 11.9, 'cash', 80, 2, 2, 0.7);
   K.push({ i, x: cx, pile, cash, zone: pile.zone, cust: [] });
@@ -733,7 +751,7 @@ function buildCBlok() {
   const shelfCols = ['mavi', 'yesil', 'sari', 'kirmizi', 'mor', 'altin'];
   for (let r = 0; r < 3; r++) { const g = new THREE.Group(); g.position.set(38.4, 0, -5.0 + r * 3.6); scene.add(g);
     for (const sz of [-1.4, 1.4]) for (const sx of [-0.5, 0.5]) rb(0.1, 2.6, 0.1, MT.navy, g, sx, 1.3, sz, 0.03);
-    for (const [k, y] of [0.2, 1.05, 1.9].entries()) { rb(1.1, 0.08, 2.9, MT.yel, g, 0, y, 0, 0.02); for (let j = 0; j < 3; j++) { const t = makeItem('toy', shelfCols[(r * 3 + k + j) % 6]); t.position.set(0, y + 0.05, -0.95 + j * 0.95); t.rotation.y = -Math.PI / 2; t.scale.setScalar(0.9); g.add(t); } } }
+    for (const [k, y] of [0.2, 1.05, 1.9].entries()) { rb(1.1, 0.08, 2.9, MT.yel, g, 0, y, 0, 0.02); for (let j = 0; j < 3; j++) { const t = makeItem('toy', shelfCols[(r * 3 + k + j) % 6]); t.position.set(0, y + 0.05, -0.95 + j * 0.95); t.rotation.y = -Math.PI / 2; t.scale.setScalar(0.9); g.add(t); } } fuse(flat(g)); }
   box(37.8, 39.2, -6.6, 4.5);
   // plants and balloons at the doors
   for (const [x, z] of [[26.0, -2.4], [26.0, 9.8]]) { add(G('Cylinder', 0.3, 0.24, 0.5, 12), MT.yel, null, x, 0.25, z); add(G('Icosahedron', 0.45, 1), M(0x3fa84f, { flatShading: true }), null, x, 0.8, z); box(x - 0.4, x + 0.4, z - 0.4, z + 0.4); }
@@ -746,13 +764,13 @@ function buildMuseum() { const g = new THREE.Group(); g.position.set(33.0, 0, -4
     const f = makeFlix(c, 0.7); f.position.set(x, 1.05, 0.2); g.add(f); MUS.spin.push(f); });
   const sg = tex(1024, 200, (c, w, h) => { c.fillStyle = '#0b2a5e'; c.beginPath(); c.roundRect(0, 0, w, h, 36); c.fill(); c.fillStyle = '#ffc20e'; c.font = 'italic 900 120px BC'; c.textAlign = 'center'; c.fillText(T_('FLIX MÜZESİ'), w / 2, 145); });
   add(new THREE.PlaneGeometry(4.0, 0.8), M(0xffffff, { map: sg, transparent: true }), g, 0, 2.3, -1.0).castShadow = false; rb(0.1, 2.2, 0.1, MT.steel, g, -1.9, 1.1, -1.05); rb(0.1, 2.2, 0.1, MT.steel, g, 1.9, 1.1, -1.05);
-  outl(g); box(29.0, 37.0, -5.6, -2.8); }
+  fuse(outl(g)); box(29.0, 37.0, -5.6, -2.8); }
 // ---- Şov stadyumu: stands around the stage, bigger crowd, double show money ----
 function buildStadium() { if (!SG) return;
   for (const [x, rot] of [[5.5, Math.PI / 2], [12.2, -Math.PI / 2]]) { const g = new THREE.Group(); g.position.set(x, 0, 6.6); g.rotation.y = rot; scene.add(g);
     for (let k = 0; k < 3; k++) { rb(3.2, 0.35 + k * 0.4, 0.7, k % 2 ? MT.red : MT.navy, g, 0, (0.35 + k * 0.4) / 2, -k * 0.7, 0.05); }
     for (let k = 0; k < 4; k++) { const o = personMesh(k % 2 === 0); o.position.set(-1.2 + k * 0.8, 0.35 + 0.4 * (k % 3), -(k % 3) * 0.7); g.add(o); SH.fans.push({ o, ph: Math.random() * 6, y: o.position.y }); }
-    outl(g); box(x - 1.2, x + 1.2, 5.0, 8.2); }
+    fuse(outl(g)); box(x - 1.2, x + 1.2, 5.0, 8.2); }
   const sg = tex(1024, 200, (c, w, h) => { c.fillStyle = '#ff3ad0'; c.beginPath(); c.roundRect(0, 0, w, h, 36); c.fill(); c.fillStyle = '#fff'; c.font = 'italic 900 120px BC'; c.textAlign = 'center'; c.fillText(T_('ŞOV STADYUMU'), w / 2, 145); });
   add(new THREE.PlaneGeometry(3.6, 0.7), M(0xffffff, { map: sg, transparent: true }), SG.g, 0, 2.75, -1.38).castShadow = false; }
 // ---- Oyuncak treni: a little FLIX train runs on an overhead rail around the store ----
@@ -983,7 +1001,7 @@ function turkeyMesh(col) {
   for (const s of [-1, 1]) { const w = add(G('Sphere', 0.35, 14, 10), wm, body, s * 0.43, 0.8, -0.06); w.scale.set(0.28, 0.66, 1.05); w.rotation.x = -0.2; const t = add(G('Sphere', 0.2, 10, 8), dk, body, s * 0.45, 0.62, -0.38); t.scale.set(0.22, 0.5, 0.9); }
   // orange legs with three toes
   for (const s of [-1, 1]) { add(G('Cylinder', 0.035, 0.03, 0.36, 6), TKM.leg, g, s * 0.16, 0.2, 0.02); for (const r of [-0.5, 0, 0.5]) { const t = add(G('Box', 0.035, 0.03, 0.17), TKM.leg, g, s * 0.16 + Math.sin(r) * 0.07, 0.02, 0.08 + Math.cos(r) * 0.04); t.rotation.y = r; } }
-  outl(body); g.userData.body = body; g.scale.setScalar(1.15); return g;
+  outl(body); g.userData.body = body; g.scale.setScalar(1.15); return fuse(g);
 }
 const tkPos = () => { const xm = has('genis') ? 24 : 9.5; let x, z; do { x = rnd(has('bblok') ? -23 : -9, xm); z = rnd(has('ciftlik') ? -25.6 : -18.6, -11.6); } while ((x > 3.4 && x < 9.6 && z < -15 && z > -20) || (has('robot2') && x > -21.5 && x < -15.5 && z < -11 && z > -15.5)); return new THREE.Vector3(x, 0, z); };
 function addTurkey(col, pen = false) { const t = turkeyMesh(col); t.position.copy(pen ? penPos() : tkPos()); scene.add(t); turkeys.push({ pen, o: t, col, tgt: pen ? penPos() : tkPos(), wait: rnd(0, 2), peck: 0 }); }
@@ -1004,7 +1022,7 @@ function makeHero(skin, acc, scale) {
   if (acc === 'kovboy') { const cm = M(0x8a5a32, { roughness: 0.75 }); const br = add(new THREE.CylinderGeometry(0.78, 0.78, 0.05, 28), cm, h.head, 0, 0.32, 0); br.scale.z = 0.85; add(new THREE.CylinderGeometry(0.34, 0.42, 0.42, 20), cm, h.head, 0, 0.55, 0); add(new THREE.CylinderGeometry(0.43, 0.43, 0.08, 20), M(0xe22511), h.head, 0, 0.4, 0); }
   if (acc === 'maske') { const mm = M(0x111111, { roughness: 0.4 }); const m = add(new THREE.TorusGeometry(0.44, 0.07, 8, 28, Math.PI * 0.9), mm, h.head, 0, 0.1, 0); m.rotation.set(0, Math.PI + 0.15, 0); m.rotation.order = 'YXZ'; m.rotation.x = Math.PI / 2; m.scale.z = 1.6; }
   if (acc === 'anten') { add(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 8), MT.dark, h.head, 0, 0.75, 0); const st = add(STAR.geo, new THREE.MeshStandardMaterial({ color: 0xffc20e, emissive: 0xffc20e, emissiveIntensity: 1, side: THREE.DoubleSide }), h.head, 0, 1.08, 0); st.scale.setScalar(2.2); h.halo2 = st; }
-  return h;
+  fuse(h.g); return h;
 }
 function buildPlayer() {
   H = makeHero(SV.cos.skin, SV.cos.acc, 0.78); P = { o: H.g, stack: [], walk: 0, tick: 0, speed: 6.2 };
@@ -1124,15 +1142,15 @@ function personMesh(kid = false) {
   rbc(0.62, 0.72, 0.4, shirt, g, 0, 1.08, 0, 0.16); rbc(0.5, 0.1, 0.34, pants, g, 0, 0.74, 0, 0.05);
   for (const sd of [-1, 1]) { const p = new THREE.Group(); p.position.set(sd * 0.38, 1.36, 0); g.add(p); add(G('Capsule', 0.09, 0.32, 4, 8), shirt, p, 0, -0.2, 0); add(G('Sphere', 0.085, 12, 8), skin, p, 0, -0.46, 0); arms.push(p); }
   add(G('Cylinder', 0.1, 0.11, 0.12, 12), skin, g, 0, 1.48, 0);
-  const hr = kid ? 0.34 : 0.3, head = add(G('Sphere', hr, 26, 18), faceTex(skinC, Math.floor(rnd(0, 3))), g, 0, 1.52 + hr, 0); head.rotation.y = 0;
+  const hr = kid ? 0.34 : 0.3, head = new THREE.Group(); head.position.y = 1.52 + hr; g.add(head); add(G('Sphere', hr, 26, 18), faceTex(skinC, Math.floor(rnd(0, 3))), head);
   for (const sd of [-1, 1]) add(G('Sphere', 0.06, 10, 8), skin, head, sd * hr * 0.98, 0, 0);
   const hairM = pmat('h' + Math.floor(rnd(0, HAIR.length)), () => M(HAIR[Math.floor(rnd(0, HAIR.length))], { roughness: 0.7 })), hs = Math.floor(rnd(0, 5));
-  if (hs !== 4) add(new THREE.SphereGeometry(hr * 1.06, 24, 12, 0, Math.PI * 2, 0, Math.PI / (hs === 1 ? 1.9 : 2.3)), hairM, head, 0, 0.03, -0.03);
+  if (hs !== 4) add(G('Sphere', hr * 1.06, 24, 12, 0, Math.PI * 2, 0, Math.PI / (hs === 1 ? 1.9 : 2.3)), hairM, head, 0, 0.03, -0.03);
   if (hs === 1) rbc(hr * 1.9, hr * 1.1, 0.14, hairM, head, 0, -0.1, -hr * 0.85, 0.06);
   if (hs === 2) add(G('Sphere', 0.13, 12, 10), hairM, head, 0, hr * 0.85, -hr * 0.55);
   if (hs === 4) { const capM = pmat('cap' + (kid ? 1 : 0), () => M(kid ? C.red : C.navy, { roughness: 0.5 })); add(G('Sphere', hr * 1.07, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.1), capM, head, 0, 0.04, 0); const br = add(G('Cylinder', hr * 0.75, hr * 0.75, 0.03, 20, 1, false, -Math.PI / 2, Math.PI), capM, head, 0, 0.1, hr * 0.55); br.rotation.x = 0.15; }
   if (!kid && Math.random() < 0.3) rbc(0.42, 0.5, 0.18, pmat('bag', () => M(0xe8a23a, { roughness: 0.7 })), g, 0, 1.1, -0.28, 0.07);
-  g.userData.legs = legs; g.userData.arms = arms; g.userData.head = head; if (kid) g.scale.setScalar(0.72); return g; }
+  g.userData.legs = legs; g.userData.arms = arms; g.userData.head = head; if (kid) g.scale.setScalar(0.72); return fuse(g); }
 let custT = 2;
 export const bonusOn = (id) => Date.now() < (id === 'x2' ? SV.boostUntil : (SV.bonus[id] || 0));
 export const bonusLeft = (id) => Math.max(0, (id === 'x2' ? SV.boostUntil : (SV.bonus[id] || 0)) - Date.now());
@@ -1412,7 +1430,7 @@ function resize() { layout(); renderer.setSize(VW, VH, false); camera.aspect = V
 addEventListener('resize', resize);
 let last = performance.now(), saveT = 0, minT = 60, shownMoney = SV.money, hudT = 0, paused = false;
 export function setPaused(p) { paused = p; last = performance.now(); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); SFX.suspend(true); } else { SFX.suspend(false); last = performance.now(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); SFX.suspend(true); } else { SFX.suspend(false); last = performance.now(); offlinePopup(); } });
 let SIM = 1; const sunAt = new THREE.Vector3(1e9, 0, 0);
 function stepTweens(dt) {
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += dt / tw.dur; const e = Math.min(1, tw.t);
@@ -1423,7 +1441,7 @@ function stepTweens(dt) {
 const camOff = new THREE.Vector3(0, 24, 16), camLook = new THREE.Vector3(), camGoal = new THREE.Vector3(); let camSettle = 0;
 export let inMenu = false; let menuT = 0; export function setMenu(on) { inMenu = on; joy.x = joy.y = 0; if (!on) { camSettle = 1.2; camGoal.set(P.o.position.x * 0.85, 0, P.o.position.z - 1.5); } }
 function frame(now) {
-  requestAnimationFrame(frame); if (paused || document.hidden) { last = now; return; } const dt = Math.min(0.05, (now - last) / 1000); last = now; if (BOT) return; const T = now / 1000; tick(dt, T); renderer.render(scene, camera); }
+  requestAnimationFrame(frame); if (paused || document.hidden) { last = now; return; } const dt = Math.min(0.05, (now - last) / 1000); last = now; if (BOT) return; const T = now / 1000; tick(dt, T); shadowT = !shadowT; renderer.shadowMap.needsUpdate = shadowT; renderer.render(scene, camera); }
 let BOT = false, botT = 0;
 function tick(dt, T) {
   let ix = inMenu ? 0 : joy.x, iz = inMenu ? 0 : joy.y; if (keys.ArrowLeft || keys.a) ix = -1; if (keys.ArrowRight || keys.d) ix = 1; if (keys.ArrowUp || keys.w) iz = -1; if (keys.ArrowDown || keys.s) iz = 1; if (SH.on) ix = iz = 0;

@@ -59,7 +59,7 @@ body.panel .fab,body.panel #hint{opacity:0;pointer-events:none}
 #mCard{position:relative;width:100%;max-width:360px;border-radius:26px;padding:26px 20px 18px;background:#fff;color:var(--navy);text-align:center}
 #mBody .big{font-size:44px}#mBody b{font-size:18px}#mBody small{opacity:.7}#mBody .amt{font-family:var(--disp);font-style:italic;font-weight:900;font-size:44px;color:#25a855;margin:8px 0}
 #mBtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}#mBtns button{height:50px;border-radius:16px;font-family:var(--disp);font-style:italic;font-weight:900;font-size:20px}
-#mOk{background:#eef2f8;color:var(--navy)}#mAlt{background:linear-gradient(#9b7bff,#5a36e0);color:#fff;box-shadow:0 4px 0 #3d1fa8}
+#mOk{background:#eef2f8;color:var(--navy)}#mOk:disabled{opacity:.4}#mAlt{background:linear-gradient(#9b7bff,#5a36e0);color:#fff;box-shadow:0 4px 0 #3d1fa8}
 #mX{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:12px;background:#eef2f8;color:var(--navy);font-weight:800}
 #adL{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#e22511,#7a0d05);color:#fff;text-align:center}#adL.show{display:flex}
 #adL img{width:150px;height:150px}#adL h2{font-family:var(--disp);font-style:italic;font-weight:900;font-size:40px;line-height:.95}#adL p{opacity:.85;font-size:14px}
@@ -173,7 +173,7 @@ html.land #shHd{margin-right:calc(10px - var(--sy));padding-right:calc(var(--sy)
 html.land #shBody{flex:1;min-height:0}
 html.land body.panel #ct,html.land body.panel #vipTag{opacity:0}
 /* ana menü: solda logo ve başlık, sağda OYNA ve kutular */
-html.land #mm{display:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:24px;align-items:center;justify-items:center;padding:calc(var(--st) + 10px) var(--sy) calc(var(--sb) + 10px) var(--sx);background:linear-gradient(90deg,rgba(11,31,63,.85) 0%,rgba(11,31,63,.25) 46%,rgba(11,31,63,.25) 54%,rgba(11,31,63,.88) 100%)}
+html.land #mm{display:none;grid-template-columns:minmax(0,1fr) minmax(min(340px,58%),1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:24px;align-items:center;justify-items:center;padding:calc(var(--st) + 10px) var(--sy) calc(var(--sb) + 10px) var(--sx);background:linear-gradient(90deg,rgba(11,31,63,.85) 0%,rgba(11,31,63,.25) 46%,rgba(11,31,63,.25) 54%,rgba(11,31,63,.88) 100%)}
 html.land body.menu #mm{display:grid}
 html.land #mmLogo{grid-column:1;grid-row:2;width:78px;height:78px}
 html.land #mm h1{grid-column:1;grid-row:3;font-size:58px}
@@ -183,7 +183,7 @@ html.land #mmGap{display:none}
 html.land #mmStats{grid-column:2;grid-row:2;margin-bottom:8px}
 html.land #mmPlay{grid-column:2;grid-row:3;height:64px;width:min(300px,100%)}
 html.land #mmPromo{grid-column:2;grid-row:4;margin-top:8px}
-html.land #mmTiles{grid-column:2;grid-row:5;margin-top:12px;width:min(380px,100%);gap:6px}
+html.land #mmTiles{grid-column:2;grid-row:5;margin-top:12px;width:min(380px,100%);gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}
 html.land #mmTiles button{border-radius:15px}html.land #mmTiles button i{font-size:21px}html.land #mmTiles button small{font-size:12px}
 html.land #mCard{max-height:calc(var(--lh) - 24px);overflow-y:auto;padding:18px 18px 14px}
 html.land #mBody .big{font-size:34px}html.land #mBtns button{height:44px}

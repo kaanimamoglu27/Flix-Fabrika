@@ -190,7 +190,7 @@ export const IAP = [
 // Reklam kuralları
 export const AD = {
   boostMin: 3,            // ▶ 2x kazanç süresi (dakika)
-  interEveryMin: 4,       // ara reklam en sık 4 dakikada bir (eğitimden sonra, panel kapanınca / alan açılınca)
+  interEveryMin: 4,       // ara reklam en sık 4 dakikada bir: eğitimden sonra, panel kapanınca / alan açılınca mola kartı çıkar, reklam ancak DEVAM'a basınca gelir
   gemsPerAd: 5, gemAdCooldownMin: 5, gemAdsPerDay: 8,
   freeUpCooldownMin: 3,   // ▶ ücretsiz geliştirme bekleme süresi
   offlineCapMin: 120, offlineShare: 0.35, // çevrimdışı kazanç (eleman ya da kasiyer varsa)
