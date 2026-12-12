@@ -10,7 +10,7 @@ const EN = {
   'FLIX MAĞAZASI': 'FLIX STORE', 'FLIX MÜZESİ': 'FLIX MUSEUM', 'ŞOV STADYUMU': 'SHOW STADIUM', 'Elmas FLIX': 'Diamond FLIX', 'Gökkuşağı FLIX': 'Rainbow FLIX',
   'Oyna': 'Play', 'OYUN PARKI': 'PLAYGROUND', 'FLIX TOP': 'FLIX BALL', 'KASA': 'CASHIER',
   // menu / hud
-  'OYNA': 'PLAY', 'DEVAM': 'CONTINUE', 'Ayarlar': 'Settings', 'Dolap': 'Wardrobe', 'Mağaza': 'Shop', 'Bonus': 'Boost', 'Tamam': 'OK', 'Hayır': 'No', '▶ İzle': '▶ Watch',
+  'OYNA': 'PLAY', 'DEVAM': 'CONTINUE', 'Kısa mola': 'Quick break', 'deyince kısa bir reklam çıkar, fabrika seni bekler.': 'starts a short ad, the factory waits for you.', '🎵 Müzik açık': '🎵 Music on', '🎵 Müzik kapalı': '🎵 Music off', 'Bonuslar': 'Boosts', 'OYUNCAK': 'TOYS', 'Ayarlar': 'Settings', 'Dolap': 'Wardrobe', 'Mağaza': 'Shop', 'Bonus': 'Boost', 'Tamam': 'OK', 'Hayır': 'No', '▶ İzle': '▶ Watch',
   'Bir FLIX TOYS oyunu': 'A FLIX TOYS game', 'Hindi çiftliğinden oyuncakçıya FLIX üret': 'Make FLIX from turkey farm to toy shop', 'Parmağını sürükleyerek yürü': 'Drag your finger to walk',
   'HEMEN İNDİR': 'GET IT NOW', 'HEMEN OYNA': 'PLAY NOW', "APP STORE’DA": 'ON APP STORE', '🧪 ENDGAME TEST MODU': '🧪 ENDGAME TEST MODE', 'Flix Fabrika': 'Flix Factory', 'FLIX FABRİKA': 'FLIX FACTORY',
   'Bonus yok': 'No boost', 'aktif': 'active', 'DOLU': 'FULL', 'SİPARİŞ': 'ORDER', 'PATRON SV': 'BOSS LV', 'EN İYİ': 'BEST', 'POPÜLER': 'POPULAR', 'ÖDÜLLÜ REKLAM': 'REWARDED AD',
@@ -77,7 +77,7 @@ const EN = {
   // 3D signs & floor labels
   'ATÖLYE': 'WORKSHOP', 'FABRİKA': 'FACTORY', 'KÜMES': 'COOP', 'MİNİ MAKİNE': 'MINI MACHINE', 'DEPO': 'STORAGE', 'MONTAJ': 'ASSEMBLY', 'FLIX SATIŞ': 'FLIX SHOP', 'SATIŞ': 'SHOP', 'OFİS': 'OFFICE', 'İŞE ALIM': 'HIRING',
   'GERİ DÖNÜŞÜM': 'RECYCLING', 'HEDİYE PAKETİ': 'GIFT PACK', 'KAUÇUK': 'RUBBER', 'PELUŞ ATÖLYESİ': 'PLUSH WORKSHOP', 'OYUNCAKÇILARA SEVKİYAT': 'SHIPPING TO TOY SHOPS', 'SEVKİYAT': 'SHIPPING', 'PRES': 'PRESS', 'ROBOT GARAJI': 'ROBOT GARAGE',
-  'YAKINDA: YENİ SALON': 'SOON: NEW HALL', 'YENİ SALON': 'NEW HALL', 'ÇİFTLİK YAKINDA': 'FARM SOON', 'SEKTİRME ŞOVU': 'KICK-UP SHOW', 'ŞOV': 'SHOW', 'MISIR': 'CORN', 'YEM': 'FEED', 'HATALI': 'FAULTY', 'B BLOK': 'BLOCK B',
+  'YENİ SALON': 'NEW HALL', 'ÇİFTLİK': 'FARM', 'SEKTİRME ŞOVU': 'KICK-UP SHOW', 'ŞOV': 'SHOW', 'MISIR': 'CORN', 'YEM': 'FEED', 'HATALI': 'FAULTY', 'B BLOK': 'BLOCK B',
   'tüy + taban': 'feather + base', 'bırak': 'drop', 'test için': 'to test', 'test edilmiş': 'tested', 'FLIX bırak': 'drop FLIX', 'kauçuk': 'rubber', 'GELİR ↑': 'INCOME ↑', 'Fabrika Sv': 'Factory Lv', 'Sv': 'Lv', 'sn': 's', 'dk': 'min',
   'Sahne': 'Stage', '⟲ Ters mi? Çevir': '⟲ Upside down? Flip', 'Boya atölyesi': 'Paint shop', 'BOYA ATÖLYESİ': 'PAINT SHOP', 'Test edilmiş FLIX boyanır: 1,5 kat değer': 'Tested FLIX get painted: 1.5x value', 'Kargo dronu': 'Cargo drone', 'KARGO DRONU': 'CARGO DRONE', 'FLIX toplayıp 1,3 kat fiyata satar': 'Collects FLIX and sells them at 1.3x', 'Altın tüy belirdi! Işığı bul.': 'A golden feather appeared! Find the light.', 'Altın tüy': 'Golden feather', 'Nasıl?': 'Help', 'Nasıl oynanır': 'How to play', 'Senin': 'Owned', 'Giyili': 'Worn', 'Yasal Bilgiler': 'Legal', 'Hakkında': 'About', 'Tüm taşıyıcılar bunu giyer. Giydiklerinden gelen toplam bonus:': 'All carriers wear this. Total bonus from what you wear:', 'kârı': 'profit', 'satış kârı': 'sales profit', 'Dil': 'Language', '🌐 Türkçe': '🌐 Türkçe', 'İngilizce': 'English',
 };

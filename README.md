@@ -8,7 +8,18 @@ Flix Toys'un fabrika oyunu (sürüm 2.6, yatay). Hindi çiftliğinden FLIX üret
 - `kaynak/` kaynak dosyalar (`python3 build.py` ile derlenir)
 - `app/` iOS uygulaması (Capacitor 8, com.flixtoys.fabrika)
 
-Not: 🧪 Endgame test modu yalnızca web'de (Pages/artifact) görünür; iOS uygulamasında tamamen kapalı (2.0.1).
+Not: 🧪 Endgame test modu yalnızca web'de `?debug` ile görünür; iOS uygulamasında tamamen kapalı (2.0.1).
+
+## Ses 2, reklam molası, akıcılık (2026-12-12)
+- **Ses:** `kaynak/flix-ses.js` v2 + `kaynak/ses.js` (fabrikanın kendi çalgıları: çelik levha, buhar borusu, piston, dişli, bant). Sesler bir Worker içinde hazırlanır, oyun sırasında iş yapılmaz. Ayarlarda ayrı **Müzik açık/kapalı** düğmesi (`flix_fabrika_mus`).
+- **Ara reklam kendiliğinden açılmaz:** 4 dakika dolunca (panel kapanınca ya da yeni alan açılınca) oyun durur ve "Kısa mola" kartı çıkar; reklam ancak DEVAM'a basınca gelir, DEVAM ilk 1 sn kilitli. Uygulamada reklam hazır değilse kart hiç çıkmaz (`FlixAds.interstitialReady`), ödüllü reklamdan sonra 90 sn ara reklam yok, reklamdan önce 1 sn dokunma perdesi (`ads.js` tapGate).
+- **Çevrimdışı kazanç** hemen yatar (kart çarpıdan kapatılınca para kayboluyordu) ve uygulama arka plandan dönünce de verilir.
+- **Akıcılık:** `fuse()` aynı malzemeli parçaları hareketli bölüm başına birleştirir, gölge iki karede bir çizilir. Son fabrikada çizim ~5650 → ~2440, kare hazırlığı ~18 → ~8,5 ms (M1).
+- Endgame test düğmesi artık yalnızca `?debug` adresiyle görünür. Paketi esbuild olmadan güncellendi: aynı değişiklikler hem `kaynak/` hem `index.html` içinde.
+
+## Özgün ses (2026-12-12)
+- Yeni müzik ve bütün efektler: `kaynak/flix-ses.js` (motor; sesleri telefonda hesaplar, dosya yok) + `kaynak/ses.js` (beste ve efektler). `ses.js`, oyun betiğinden sonra çalışır ve `sfx.js`'teki efektlerin yerine geçer (`window.__FSFX`).
+- `index.html`'e aynı iki betik eklendi (oyun paketi yeniden derlenmedi); `app/www/index.html` = `python3 app/tools/build_www.py`.
 
 ## 2.6 (2026-11-18): ses belleği, küçük ekran düzeni, mağaza fiyatları
 - **Ses belleği:** her ses yeni ses düğümleri açıyor, biten sesler bağlı kalıyordu (80 oyun dakikasında ~60 bin kaynak, ~113 bin kazanç düğümü; bellek 1,2 GB'a çıkıyor, hızlandırılmış testler çöküyordu). Artık biten ses kendini söker (`onended` → `disconnect`), aynı sesten en fazla 3 tane birlikte çalar, aynı karede iki kez istenen ses bir kez çalar, gürültü tek ortak tampondan okunur, uygulama arkadayken müzik nota biriktirmez (`kaynak/sfx.js`). Bot ölçümü (80 oyun dakikası, ses açık): bağlı düğüm sayısı 70-130 arasında sabit (eskiden 60. dakikada 82 bin), açılan kaynak ~4.600.

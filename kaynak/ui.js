@@ -29,8 +29,11 @@ async function adRewarded() { if (adBusy) return 'busy'; adBusy = true; setPause
   try { return window.FlixAds ? await window.FlixAds.showRewarded(4000) : await webAd('rewarded'); } finally { adBusy = false; setPaused(false); SFX.suspend(false); } }
 async function adInter() { if (SV.noads || SV.vip || adBusy) return false; adBusy = true; setPaused(true); SFX.suspend(true);
   try { return window.FlixAds ? await window.FlixAds.showInterstitial() : await webAd('inter'); } finally { adBusy = false; setPaused(false); SFX.suspend(false); } }
-// ara reklam: eğitimden sonra, en sık AD.interEveryMin dakikada bir, sadece doğal molalarda (panel kapanınca, alan açılınca)
-export function maybeInter() { if (!tutDone() || SV.noads || SV.vip || panelOpen()) return; const now = Date.now(); if (!SV.lastInter) { SV.lastInter = now; return; } if (now - SV.lastInter < AD.interEveryMin * 60000) return; SV.lastInter = now; save(); adInter(); }
+// ara reklam: eğitimden sonra, en sık AD.interEveryMin dakikada bir, sadece doğal molalarda (panel kapanınca, alan açılınca).
+// Reklam hiçbir zaman kendiliğinden çıkmaz: önce mola kartı gelir, reklam ancak oyuncu DEVAM'a basınca başlar (DEVAM ilk 1 sn kilitli)
+export function maybeInter() { if (!tutDone() || SV.noads || SV.vip || panelOpen() || adBusy || modalOpen() || document.body.classList.contains('menu')) return; const now = Date.now(); if (!SV.lastInter) { SV.lastInter = now; return; } if (now - SV.lastInter < AD.interEveryMin * 60000 || (window.FlixAds && !window.FlixAds.interstitialReady())) return; SV.lastInter = now; save();
+  confirmBox(`<div class="big">☕</div><b>Kısa mola</b><br><small>DEVAM deyince kısa bir reklam çıkar, fabrika seni bekler.</small>`, 'DEVAM', adInter); $('#mX').style.display = 'none'; const b = $('#mOk'); b.disabled = true; setTimeout(() => { b.disabled = false; }, 1000); }
+const modalOpen = () => $('#modal').classList.contains('show');
 function gemAdState() { const d = new Date().toDateString(); if (SV.ads.day !== d) { SV.ads.day = d; SV.ads.n = 0; } return { left: AD.gemAdsPerDay - SV.ads.n, wait: Math.max(0, SV.ads.last + AD.gemAdCooldownMin * 60000 - Date.now()) }; }
 const freeUpWait = () => Math.max(0, SV.freeUpLast + AD.freeUpCooldownMin * 60000 - Date.now());
 
@@ -125,7 +128,7 @@ function render() {
     T.textContent = LANG === 'en' ? 'How to play' : 'Nasıl oynanır'; h += howHTML();
   } else if (cur === 'menu') {
     T.textContent = 'Ayarlar';
-    h += `<div class="set col"><button data-a="howto">❓ ${LANG === 'en' ? 'How to play' : 'Nasıl oynanır'}</button><button data-a="snd">${soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button><button data-a="lang">🌐 ${LANG === 'tr' ? 'Dil: Türkçe → English' : 'Language: English → TR'}</button><button data-a="home">🏠 Ana menüye dön</button>${NATIVE ? '' : `<button data-a="endg">${ENDGAME ? '↩ Normal oyuna dön' : '🧪 Endgame modu (test)'}</button>`}${NATIVE ? '<button data-a="restore">Satın alımları geri yükle</button>' : ''}<button data-flixlegal="legal">📜 Yasal Bilgiler</button><button data-flixlegal="about">ℹ️ Hakkında</button></div><p class="note">Flix Fabrika · FLIX TOYS</p>`;
+    h += `<div class="set col"><button data-a="howto">❓ ${LANG === 'en' ? 'How to play' : 'Nasıl oynanır'}</button><button data-a="snd">${soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button><button data-a="mus">${SFX.music() ? '🎵 Müzik açık' : '🎵 Müzik kapalı'}</button><button data-a="lang">🌐 ${LANG === 'tr' ? 'Dil: Türkçe → English' : 'Language: English → TR'}</button><button data-a="home">🏠 Ana menüye dön</button>${NATIVE || !(ENDGAME || /[?&]debug\b/.test(location.search)) ? '' : `<button data-a="endg">${ENDGAME ? '↩ Normal oyuna dön' : '🧪 Endgame modu (test)'}</button>`}${NATIVE ? '<button data-a="restore">Satın alımları geri yükle</button>' : ''}<button data-flixlegal="legal">📜 Yasal Bilgiler</button><button data-flixlegal="about">ℹ️ Hakkında</button></div><p class="note">Flix Fabrika · FLIX TOYS</p>`;
   } else if (cur === 'shop') {
     T.textContent = 'Mağaza'; const g = gemAdState();
     h += `<div class="row free"><div class="ic">▶</div><div class="mid"><b>Reklam izle: +${AD.gemsPerAd} 💎</b><span>${g.left <= 0 ? 'Bugünlük bitti' : g.wait > 0 ? mins(g.wait) + ' sonra' : 'Bugün ' + g.left + ' hak'}</span></div><button class="buy" data-a="adgem" ${g.left <= 0 || g.wait > 0 ? 'disabled' : ''}>İZLE</button></div>`;
@@ -146,6 +149,7 @@ async function onAct(a) {
   else if (k === 'adgem') { const r = await adRewarded(); if (r === 'rewarded') { SV.ads.n++; SV.ads.last = Date.now(); SV.gems += AD.gemsPerAd; toast('+' + AD.gemsPerAd + ' 💎'); SFX.coin(); save(); } else if (r !== 'busy') toast('Reklam şu an yok, biraz sonra dene'); }
   else if (k === 'iap') { const p = IAP.find(q => q.id === x); await buy(p); }
   else if (k === 'snd') setSound(!soundOn());
+  else if (k === 'mus') SFX.music(!SFX.music());
   else if (k === 'howto') { openPanel('howto'); return; }
   else if (k === 'lang') { save(); setLang(LANG === 'tr' ? 'en' : 'tr'); return; }
   else if (k === 'promo') { openPromo(PROMO.find(p => p.id === x)); return; }
@@ -170,7 +174,7 @@ export function refreshHUD() {
   const c = contract(); const ce = $('#ct'); if (c && tutDone()) { const h = `<small>SİPARİŞ</small><b><i style="background:${COLS[c.col].f}"></i>${COLS[c.col].n} FLIX ${c.got}/${c.n}</b><u><s style="width:${Math.round(c.got / c.n * 100)}%"></s></u><em>₺${fmt(c.rw)} · +${c.gem}💎</em>`; if (ce.dataset.h !== h) { ce.innerHTML = h; ce.dataset.h = h; } ce.style.display = ''; } else ce.style.display = 'none';
 }
 function confirmBox(html, okTxt, ok, alt) {
-  const M = $('#modal'); $('#mBody').innerHTML = html; const b = $('#mOk'), b2 = $('#mAlt'); b.textContent = okTxt; b2.style.display = alt ? '' : 'none'; if (alt) b2.innerHTML = alt.txt;
+  const M = $('#modal'); $('#mBody').innerHTML = html; const b = $('#mOk'), b2 = $('#mAlt'); b.textContent = okTxt; b.disabled = false; $('#mX').style.display = ''; b2.style.display = alt ? '' : 'none'; if (alt) b2.innerHTML = alt.txt;
   M.classList.add('show'); setPaused(true);
   const close = () => { M.classList.remove('show'); setPaused(false); };
   b.onclick = () => { close(); ok && ok(); }; b2.onclick = () => { close(); alt && alt.fn(); }; $('#mX').onclick = close;
@@ -181,10 +185,11 @@ export function boostOffer(id, cb) { const b = BONUS.find(q => q.id === id); let
   const x = $('#mX'), old = x.onclick; x.onclick = () => { old && old(); fin(false); }; }
 // çevrimdışı kazanç: eleman ya da kasiyer varsa
 export function offlinePopup() {
-  if (!SV.lastSeen || !(SV.staff.tas || SV.staff.kas)) return; const away = Math.min(AD.offlineCapMin, (Date.now() - SV.lastSeen) / 60000); if (away < 2) return;
+  if (modalOpen() || adBusy || !SV.lastSeen || !(SV.staff.tas || SV.staff.kas)) return; const away = Math.min(AD.offlineCapMin, (Date.now() - SV.lastSeen) / 60000); if (away < 2) return;
   const earn = Math.round(Math.max(20, SV.ipm) * AD.offlineShare * away * (SV.vip ? 2 : 1)); if (earn < 10) return;
-  confirmBox(`<div class="big">💤</div><b>Sen yokken elemanların çalıştı</b><br><small>${Math.round(away)} dakika · fabrika kazancı</small><div class="amt">₺${fmt(earn)}</div>`, 'Al', () => { SV.money += earn; bumpMoney(); save(); },
-    { txt: '▶ 2 katı al', fn: async () => { const r = await adRewarded(); SV.money += r === 'rewarded' ? earn * 2 : earn; bumpMoney(); save(); toast(r === 'rewarded' ? '2 kat kazanç alındı!' : 'Kazanç alındı'); } });
+  SV.money += earn; bumpMoney(); save(); // hemen yatar: kart kapatılsa da, uygulama kapansa da para kaybolmaz
+  confirmBox(`<div class="big">💤</div><b>Sen yokken elemanların çalıştı</b><br><small>${Math.round(away)} dakika · fabrika kazancı</small><div class="amt">₺${fmt(earn)}</div>`, 'Al', null,
+    { txt: '▶ 2 katı al', fn: async () => { const r = await adRewarded(); if (r === 'rewarded') { SV.money += earn; bumpMoney(); save(); } toast(r === 'rewarded' ? '2 kat kazanç alındı!' : 'Kazanç alındı'); } });
 }
 export function showMenu(on) { document.body.classList.toggle('menu', on); setMenu(on); if (on) { closePanel(); $('#mmLv').textContent = 'Fabrika Sv ' + factoryLevel(); $('#mmMoney').textContent = '₺' + fmt(SV.money); $('#mmGems').textContent = fmt(SV.gems) + ' 💎'; $('#mmEnd').style.display = ENDGAME ? '' : 'none'; $('#mmPlay b').textContent = SV.tut ? 'DEVAM' : 'OYNA'; } if (window.FlixAds) window.FlixAds.setScreen(on ? 'menu' : 'game'); }
 export function initUI() {
