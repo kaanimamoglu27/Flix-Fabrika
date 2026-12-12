@@ -39,7 +39,7 @@ function noise(t0, dur, { vol = 0.15, f = 800, q = 1, type = 'bandpass', sweep }
   s.connect(fl); fl.connect(g); g.connect(master); s.start(t0, Math.random() * Math.max(0, 2 - dur), dur); track(s, t0 + dur, [s, fl, g]);
 }
 let stepI = 0;
-export const SFX = {
+export const SFX = window.__FSFX = { // ses.js swaps these for the FLIX SES versions at start-up
   enabled: true,
   unlock() { if (!this.enabled) return; ensure(); if (ctx && ctx.state === 'suspended') ctx.resume(); if (!musicOn) this.setMusic(true); },
   suspend(h) { if (!ctx) return; if (h) ctx.suspend(); else if (this.enabled) ctx.resume(); },

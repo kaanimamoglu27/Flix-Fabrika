@@ -10,6 +10,10 @@ Flix Toys'un fabrika oyunu (sürüm 2.6, yatay). Hindi çiftliğinden FLIX üret
 
 Not: 🧪 Endgame test modu yalnızca web'de (Pages/artifact) görünür; iOS uygulamasında tamamen kapalı (2.0.1).
 
+## Özgün ses (2026-12-12)
+- Yeni müzik ve bütün efektler: `kaynak/flix-ses.js` (motor; sesleri telefonda hesaplar, dosya yok) + `kaynak/ses.js` (beste ve efektler). `ses.js`, oyun betiğinden sonra çalışır ve `sfx.js`'teki efektlerin yerine geçer (`window.__FSFX`).
+- `index.html`'e aynı iki betik eklendi (oyun paketi yeniden derlenmedi); `app/www/index.html` = `python3 app/tools/build_www.py`.
+
 ## 2.6 (2026-11-18): ses belleği, küçük ekran düzeni, mağaza fiyatları
 - **Ses belleği:** her ses yeni ses düğümleri açıyor, biten sesler bağlı kalıyordu (80 oyun dakikasında ~60 bin kaynak, ~113 bin kazanç düğümü; bellek 1,2 GB'a çıkıyor, hızlandırılmış testler çöküyordu). Artık biten ses kendini söker (`onended` → `disconnect`), aynı sesten en fazla 3 tane birlikte çalar, aynı karede iki kez istenen ses bir kez çalar, gürültü tek ortak tampondan okunur, uygulama arkadayken müzik nota biriktirmez (`kaynak/sfx.js`). Bot ölçümü (80 oyun dakikası, ses açık): bağlı düğüm sayısı 70-130 arasında sabit (eskiden 60. dakikada 82 bin), açılan kaynak ~4.600.
 - **Test kancaları uygulamada yok:** `window.__fb` (`setMoney` dahil) yalnızca web'de ya da adres `?debug` ile açılınca tanımlanır. Web botu aynı çalışır.
