@@ -1,5 +1,6 @@
 // Flix Fabrika 2.1 — arayüz: geliştirme/eleman/dolap panelleri, mağaza, reklamlar, satın almalar, çevrimdışı kazanç
 import { SFX } from './sfx.js';
+import { createInterRule } from './adrule.js';
 import { LANG, setLang } from './i18n.js';
 import { UPS, STAFF, SUPS, COS, IAP, AD, COLS, BONUS, bonusTxt, PROMO, ORDERS, spdPct } from './config.js';
 import { SV, save, lv, fmt, spawnStaff, setLook, setFloor, setSound, soundOn, bumpMoney, setPaused, tutDone, profitMult, applyTiers, factoryLevel, bonusOn, bonusLeft, addBonus, setMenu, cosB, ENDGAME, setEndgame, patronLv, patronTier, onUpgrade, setWorkerLook, contract, capOf, hypeInfo , flipRot } from './game.js';
@@ -30,21 +31,16 @@ async function adRewarded() { if (adBusy) return 'busy'; adBusy = true; setPause
 async function adInter() { if (SV.noads || SV.vip || adBusy) return false; adBusy = true; setPaused(true); SFX.suspend(true);
   try { return window.FlixAds ? await window.FlixAds.showInterstitial() : await webAd('inter'); } finally { adBusy = false; setPaused(false); SFX.suspend(false); } }
 // ara reklam: eğitimden sonra, en sık AD.interEveryMin dakikada bir, sadece doğal molalarda (panel kapanınca, alan açılınca)
-// 2.6.2 (10 Ara 2026): ara reklam artık oyuncu ekrana dokunurken AÇILMAZ (AdMob tıklama oranı %88'di = geçersiz trafik riski).
-// Kural: parmak ekrandan kalkmış olmalı (en az 0,8 sn), sonra 1,2 sn'lik "Reklam arası" geçiş ekranı dokunuşları yutar, ardından reklam.
-let ptrDown = 0, lastUp = 0, gateOn = false;
-addEventListener('pointerdown', () => { ptrDown++; }, true);
-addEventListener('pointerup', () => { ptrDown = Math.max(0, ptrDown - 1); lastUp = Date.now(); }, true);
-addEventListener('pointercancel', () => { ptrDown = Math.max(0, ptrDown - 1); lastUp = Date.now(); }, true);
-const handsFree = () => ptrDown === 0 && Date.now() - lastUp > 800;
+// 2.6.3: ara reklam KENDİLİĞİNDEN AÇILMAZ. Doğal molada (panel kapanınca, alan açılınca) yalnız hazır işaretlenir;
+// oyuncu Devam / Al düğmesine basınca, 1 sn'lik dokunuş kilidi (perde dokunuşları yutar) bitince açılır.
 function adGate(ms) { return new Promise((res) => { let g = document.getElementById('adGate');
   if (!g) { g = document.createElement('div'); g.id = 'adGate'; g.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(14,22,48,.82);color:#fff;font:900 24px/1.2 system-ui,sans-serif;text-align:center;touch-action:none'; document.body.appendChild(g); }
   g.textContent = LANG === 'en' ? 'Ad break…' : 'Reklam arası…'; g.style.display = 'flex';
   const eat = (e) => { e.stopPropagation(); e.preventDefault(); }; g.addEventListener('pointerdown', eat, true);
   setTimeout(() => { g.removeEventListener('pointerdown', eat, true); g.style.display = 'none'; res(); }, ms); }); }
-async function interWhenFree(tries = 0) { if (gateOn) return; if (!handsFree()) { if (tries < 40) setTimeout(() => interWhenFree(tries + 1), 500); return; }
-  if (panelOpen() || SV.noads || SV.vip) return; gateOn = true; try { SV.lastInter = Date.now(); save(); setPaused(true); await adGate(1200); if (handsFree()) await adInter(); } finally { gateOn = false; setPaused(false); } }
-export function maybeInter() { if (!tutDone() || SV.noads || SV.vip || panelOpen()) return; const now = Date.now(); if (!SV.lastInter) { SV.lastInter = now; return; } if (now - SV.lastInter < AD.interEveryMin * 60000) return; interWhenFree(); }
+const interRule = createInterRule({ lock: adGate, show: async () => { if (SV.noads || SV.vip) return false; SV.lastInter = Date.now(); save(); return await adInter(); } });
+export function maybeInter() { if (!tutDone() || SV.noads || SV.vip || panelOpen()) return; const now = Date.now(); if (!SV.lastInter) { SV.lastInter = now; return; } if (now - SV.lastInter < AD.interEveryMin * 60000) return; interRule.arm(); }
+export const interAfterContinue = () => interRule.onContinue();
 function gemAdState() { const d = new Date().toDateString(); if (SV.ads.day !== d) { SV.ads.day = d; SV.ads.n = 0; } return { left: AD.gemAdsPerDay - SV.ads.n, wait: Math.max(0, SV.ads.last + AD.gemAdCooldownMin * 60000 - Date.now()) }; }
 const freeUpWait = () => Math.max(0, SV.freeUpLast + AD.freeUpCooldownMin * 60000 - Date.now());
 
@@ -197,7 +193,7 @@ export function boostOffer(id, cb) { const b = BONUS.find(q => q.id === id); let
 export function offlinePopup() {
   if (!SV.lastSeen || !(SV.staff.tas || SV.staff.kas)) return; const away = Math.min(AD.offlineCapMin, (Date.now() - SV.lastSeen) / 60000); if (away < 2) return;
   const earn = Math.round(Math.max(20, SV.ipm) * AD.offlineShare * away * (SV.vip ? 2 : 1)); if (earn < 10) return;
-  confirmBox(`<div class="big">💤</div><b>Sen yokken elemanların çalıştı</b><br><small>${Math.round(away)} dakika · fabrika kazancı</small><div class="amt">₺${fmt(earn)}</div>`, 'Al', () => { SV.money += earn; bumpMoney(); save(); },
+  confirmBox(`<div class="big">💤</div><b>Sen yokken elemanların çalıştı</b><br><small>${Math.round(away)} dakika · fabrika kazancı</small><div class="amt">₺${fmt(earn)}</div>`, 'Al', () => { SV.money += earn; bumpMoney(); save(); interAfterContinue(); },
     { txt: '▶ 2 katı al', fn: async () => { const r = await adRewarded(); SV.money += r === 'rewarded' ? earn * 2 : earn; bumpMoney(); save(); toast(r === 'rewarded' ? '2 kat kazanç alındı!' : 'Kazanç alındı'); } });
 }
 export function showMenu(on) { document.body.classList.toggle('menu', on); setMenu(on); if (on) { closePanel(); $('#mmLv').textContent = 'Fabrika Sv ' + factoryLevel(); $('#mmMoney').textContent = '₺' + fmt(SV.money); $('#mmGems').textContent = fmt(SV.gems) + ' 💎'; $('#mmEnd').style.display = ENDGAME ? '' : 'none'; $('#mmPlay b').textContent = SV.tut ? 'DEVAM' : 'OYNA'; } if (window.FlixAds) window.FlixAds.setScreen(on ? 'menu' : 'game'); }
@@ -209,7 +205,7 @@ export function initUI() {
   $('#menuB').onclick = () => { SFX.unlock(); if (cur === 'menu') closePanel(); else openPanel('menu'); };
   $('#mmLang').onclick = () => { save(); setLang(LANG === 'tr' ? 'en' : 'tr'); };
   $('#mmLang small').textContent = LANG === 'tr' ? 'ENGLISH' : 'TÜRKÇE';
-  $('#mmPlay').onclick = () => { SFX.unlock(); showMenu(false); };
+  $('#mmPlay').onclick = () => { SFX.unlock(); showMenu(false); interAfterContinue(); };
   $('#mmEnd').onclick = () => openPanel('menu');
   $('#bFlip').onclick = () => { SFX.click(); flipRot(); };
   document.querySelectorAll('#mm [data-p]').forEach(b => b.onclick = () => { SFX.unlock(); openPanel(b.dataset.p); });
