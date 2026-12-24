@@ -1,0 +1,5 @@
+ok   milestone: buttons are locked at first
+ok   milestone with an overdue ad: nothing opens by itself
+ok   milestone DEVAM (double tap): no ad
+ok   milestone: no page errors []
+4/4 passed

@@ -1,0 +1,58 @@
+[['flix-fabrika.png', 'CACHE', 'iVBORw0K'], {'title': 'Flix Fabrika', 'text': 'FLIX fabrikam Sv 13 oldu. Seninki kaça çıkar? https://www.flixgamestudios.com/indir/fabrika/', 'dialogTitle': 'Flix Fabrika', 'files': ['file:///cache/flix-fabrika.png']}]
+ok   native share sheet gets the picture and text (ok)
+ok   ok -> Arkadaşına meydan oku
+ok   share ok: no page errors []
+[['flix-fabrika.png', 'CACHE', 'iVBORw0K'], {'title': 'Flix Fabrika', 'text': 'FLIX fabrikam Sv 13 oldu. Seninki kaça çıkar? https://www.flixgamestudios.com/indir/fabrika/', 'dialogTitle': 'Flix Fabrika', 'files': ['file:///cache/flix-fabrika.png']}]
+ok   native share sheet gets the picture and text (cancel)
+ok   cancel -> Arkadaşına meydan oku
+ok   share cancel: no page errors []
+[['flix-fabrika.png', 'CACHE', 'iVBORw0K'], {'title': 'Flix Fabrika', 'text': 'FLIX fabrikam Sv 13 oldu. Seninki kaça çıkar? https://www.flixgamestudios.com/indir/fabrika/', 'dialogTitle': 'Flix Fabrika', 'files': ['file:///cache/flix-fabrika.png']}]
+ok   native share sheet gets the picture and text (fail)
+ok   fail -> Gönderilemedi, tekrar dene
+ok   share fail: no page errors []
+ok   shop lists 7 products
+ok   one true best-value label
+ok   store price shown
+ok   restore button
+ok   shop: no page errors []
+ok   shop lists 7 products
+ok   one true best-value label
+ok   store price shown
+ok   restore button
+ok   shop: no page errors []
+▶
+Reklam izle: +5 💎
+Bugün 8 hak
+İZLE
+
+Satın alma şu an açık değil. Elmasları reklam izleyerek, siparişlerden ve yeni hindilerden kazanabilirsin.
+
+🔊 Ses açık
+Satın alımları geri yükle
+ok   no products: explained, nothing sellable
+ok   no products: no page errors []
+ok   shop lists 7 products
+ok   one true best-value label
+ok   store price shown
+ok   restore button
+ok   shop: no page errors []
+ok   shop lists 7 products
+ok   one true best-value label
+ok   store price shown
+ok   restore button
+ok   shop: no page errors []
+▶
+Watch ad: +5 💎
+Today 8 left
+WATCH
+
+Purchases are not open right now. You can earn gems from ads, orders and new turkeys.
+
+🔊 Sound on
+Restore purchases
+ok   no products: explained, nothing sellable
+ok   no products: no page errors []
+ok   no rating window on launch
+ok   rating window once, back in the main menu
+ok   review: no page errors []
+36/36 passed

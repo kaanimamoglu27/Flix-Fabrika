@@ -1,0 +1,20 @@
+ok   panel open: no ad
+[[0, True, True, False], [302, True, True, False], [603, True, True, False], [900, True, True, False]]
+ok   break card: presses in the first second are ignored
+ok   waiting 6 s on the card: no ad by itself
+ok   ads bekle: no page errors []
+ok   panel open: no ad
+[[0, True, True, False], [300, True, True, False], [600, True, True, False], [900, True, True, False]]
+ok   break card: presses in the first second are ignored
+tap gap 11 ms, ad after [1043] ms
+ok   the two taps were a fast double tap
+ok   DEVAM then opens one ad
+ok   cift: no tap landed on the ad
+ok   ads cift: no page errors []
+ok   panel open: no ad
+[[0, True, True, False], [300, True, True, False], [600, True, True, False], [900, True, True, False]]
+ok   break card: presses in the first second are ignored
+ok   tapping without a pause: the ad is skipped
+ok   surekli: no tap landed on the ad
+ok   ads surekli: no page errors []
+15/15 passed
