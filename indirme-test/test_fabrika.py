@@ -64,8 +64,10 @@ def ads(b):
         g.ev("()=>{__still=true}"); ok(g.ev("()=>document.querySelector('#mOk').disabled"), 'break card: DEVAM locked for the first second'); q = g.p.locator('#mOk').bounding_box(); x, y = q['x'] + q['width'] / 2, q['y'] + q['height'] / 2
         g.p.touchscreen.tap(x, y); g.w(200); ok(g.ev("()=>document.querySelector('#modal').classList.contains('show')"), 'a tap during the lock does nothing')
         if mode == 'bekle': g.w(6000); ok(not g.ev("()=>__log.some(x=>x[0]==='ad')"), 'waiting on the card: no ad by itself'); g.close('ads bekle'); continue
-        g.w(1300); n = 2 if mode == 'cift' else 45
-        for _ in range(n): g.p.touchscreen.tap(x, y); g.w(60)
+        g.w(1300)
+        if mode == 'cift':
+            for _ in range(2): g.p.touchscreen.tap(x, y); g.w(60)
+        else: g.ev("()=>{window.__mash=(x,y,ms)=>new Promise(r=>{const t0=performance.now(),i=setInterval(()=>{const e=document.elementFromPoint(x,y)||document.body;for(const [C,k] of [[PointerEvent,'pointerdown'],[PointerEvent,'pointerup'],[MouseEvent,'click']])e.dispatchEvent(new C(k,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7}));if(performance.now()-t0>ms){clearInterval(i);r()}},90)})}"); g.ev('()=>__mash(%d,%d,4500)' % (x, y))
         if mode == 'cift':
             g.w(300); g.shot('reklam-perdesi'); g.w(3500); L = g.ev("()=>__log"); ok(any(k == 'ad' for k, *_ in L), 'DEVAM then opens the ad'); 
         else: g.w(1500); L = g.ev("()=>__log"); print(L); ok(not any(k == 'ad' for k, *_ in L), 'tapping without a pause: the ad is skipped')
