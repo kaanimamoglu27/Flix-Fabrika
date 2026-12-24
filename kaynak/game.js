@@ -8,7 +8,7 @@ import { hero, pose, leafGeo, ink } from './hero.js';
 import { SFX } from './sfx.js';
 import { T_, LANG as LNG } from './i18n.js';
 import { COLS, PADS, COS, PROD, BONUS, UPS, SUPS, STAFF, KICKN, spdPct, PROMO, ORDERS } from './config.js';
-import { boostOffer, initUI, openPanel, closePanel, panelOpen, toast, refreshHUD, maybeInter, reviewCount, offlinePopup, haptic } from './ui.js';
+import { boostOffer, initUI, openPanel, closePanel, panelOpen, toast, refreshHUD, maybeInter, reviewCount, offlinePopup, haptic, karneMilestone } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
@@ -16,7 +16,7 @@ export const fmt = (n) => LNG === 'en' ? (n < 10000 ? Math.floor(n).toLocaleStri
 
 // ---------------- save ----------------
 const DEF = () => ({ v: 3, t2: 1, t3: 1, t4: 1, money: 0, gems: 0, unl: [], tut: 0, made: 0, up: {}, staff: { tas: 0, kas: 0 }, cos: { skin: 'kraliyet', acc: 'yok', floor: 'nane', wskin: 'karisik', wacc: 'kask', own: ['kraliyet', 'yok', 'nane', 'karisik', 'kask'] }, ct: null, ctDone: 0,
-  noads: 0, vip: 0, starter: 0, boostUntil: 0, ads: { day: '', n: 0, last: 0 }, freeUpLast: 0, lastInter: 0, lastSeen: 0, ipm: 0, del: 0, paid: {}, txn: [], bonus: {} });
+  noads: 0, vip: 0, starter: 0, boostUntil: 0, ads: { day: '', n: 0, last: 0 }, freeUpLast: 0, lastInter: 0, lastSeen: 0, ipm: 0, earn: 0, del: 0, paid: {}, txn: [], bonus: {} });
 // Endgame test modu (Kaan için): ayrı kayıt, her şey açık, tüm geliştirmeler en üstte, tüm bonuslar kalıcı
 // Endgame test mode is for Kaan's web tests only: never in the App Store app
 export const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -31,7 +31,7 @@ function endSave() { const d = DEF(), far = Date.now() + 3650 * 864e5; d.tut = 9
 export let SV = (() => { const d = DEF(); try {
   const o = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (ENDGAME && !(o && o.v === 3)) return endSave();
-  if (o && o.v === 3) { const s = { ...d, ...o, cos: { ...d.cos, ...o.cos }, staff: { ...d.staff, ...o.staff }, ads: { ...d.ads, ...o.ads } }; if (ENDGAME) { for (const p of PADS) if (!s.unl.includes(p.id)) s.unl.push(p.id); s.staff.kas = STAFF.find(q => q.id === 'kas').max; } if (!o.t2) { if (s.tut >= 6) s.tut = 99; s.t2 = 1; } if (!o.t3) { s.t3 = 1; if (s.tut < 99) s.tut = 0; if (s.unl.length) for (const id of ['park', 'pres', 'ciftlik0', 'masa', 'atolye']) if (!s.unl.includes(id)) s.unl.unshift(id); } if (!o.t4) { s.t4 = 1; const i = s.unl.indexOf('atolye'); if (i >= 0) for (const id of ['bina', 'depo']) if (!s.unl.includes(id)) s.unl.splice(i + 1, 0, id); } for (const f of ['karisik', 'kask', 'yok']) if (!s.cos.own.includes(f)) s.cos.own.push(f); if (ENDGAME) { const e = endSave(); for (const id of e.unl) if (!s.unl.includes(id)) s.unl.push(id); if (!s.calm) { s.up = { ...e.up }; s.bonus = {}; s.boostUntil = 0; s.calm = 1; } else for (const k in e.up) s.up[k] = Math.max(s.up[k] || 0, e.up[k]); s.staff = e.staff; for (const id of e.cos.own) if (!s.cos.own.includes(id)) s.cos.own.push(id); } return s; }
+  if (o && o.v === 3) { const s = { ...d, ...o, earn: o.earn ?? -1 /* 2.7 öncesi kayıt: toplam kazanç bilinmiyor */, cos: { ...d.cos, ...o.cos }, staff: { ...d.staff, ...o.staff }, ads: { ...d.ads, ...o.ads } }; if (ENDGAME) { for (const p of PADS) if (!s.unl.includes(p.id)) s.unl.push(p.id); s.staff.kas = STAFF.find(q => q.id === 'kas').max; } if (!o.t2) { if (s.tut >= 6) s.tut = 99; s.t2 = 1; } if (!o.t3) { s.t3 = 1; if (s.tut < 99) s.tut = 0; if (s.unl.length) for (const id of ['park', 'pres', 'ciftlik0', 'masa', 'atolye']) if (!s.unl.includes(id)) s.unl.unshift(id); } if (!o.t4) { s.t4 = 1; const i = s.unl.indexOf('atolye'); if (i >= 0) for (const id of ['bina', 'depo']) if (!s.unl.includes(id)) s.unl.splice(i + 1, 0, id); } for (const f of ['karisik', 'kask', 'yok']) if (!s.cos.own.includes(f)) s.cos.own.push(f); if (ENDGAME) { const e = endSave(); for (const id of e.unl) if (!s.unl.includes(id)) s.unl.push(id); if (!s.calm) { s.up = { ...e.up }; s.bonus = {}; s.boostUntil = 0; s.calm = 1; } else for (const k in e.up) s.up[k] = Math.max(s.up[k] || 0, e.up[k]); s.staff = e.staff; for (const id of e.cos.own) if (!s.cos.own.includes(id)) s.cos.own.push(id); } return s; }
   if (ENDGAME) return endSave();
   const o2 = JSON.parse(localStorage.getItem('flix_fabrika2') || 'null');
   if (o2 && o2.v === 2) { d.money = (o2.money || 0) + 300; d.tut = (o2.tut || 0) >= 6 ? 99 : 0; d.made = o2.made || 0; d.del = o2.del || 0; if ((o2.unl || []).includes('asm2')) d.unl.push('ofis', 'mavi', 'asm2'); if ((o2.unl || []).includes('isci')) { d.unl.push('ik'); d.staff.tas = 1; } return d; }
@@ -39,6 +39,7 @@ export let SV = (() => { const d = DEF(); try {
 export const save = () => { try { SV.lastSeen = Date.now(); localStorage.setItem(KEY, JSON.stringify(SV)); } catch {} };
 export const lv = (id) => SV.up[id] || 0;
 const has = (id) => SV.unl.includes(id);
+export const earned = (v) => { if (SV.earn >= 0) SV.earn += v; }; // karnedeki toplam kazanç (yalnız oyunda kazanılan para)
 export const factoryLevel = () => 1 + SV.unl.length;
 let sound = (() => { try { return localStorage.getItem('flix_fabrika_snd') !== '0'; } catch { return true; } })(); SFX.enabled = sound;
 
@@ -629,7 +630,7 @@ function stepGolden(dt, T) { if (BOT || inMenu || !tutDone() || !has('ciftlik0')
     const beam = add(G('Cylinder', 0.35, 0.6, 7, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }), o, 0, 3.5, 0); beam.castShadow = false;
     GF = { o, f, life: 60 }; toast('✨ ' + T_('Altın tüy belirdi! Işığı bul.')); SFX.chime && SFX.chime(3); return; }
   GF.life -= dt; GF.f.rotation.y = T * 2.5; GF.f.position.y = 1.0 + Math.sin(T * 3) * 0.15;
-  if (Math.hypot(P.o.position.x - GF.o.position.x, P.o.position.z - GF.o.position.z) < 1.3) { const r = gfReward(); SV.money += r; earnMin += r; bumpMoney(); fxBurst(GF.o.position.clone().setY(1.2), 'star', 14, 1.4); fxBurst(GF.o.position.clone().setY(1.2), 'coin', 10, 1.2); SFX.milestone && SFX.milestone(); haptic(30);
+  if (Math.hypot(P.o.position.x - GF.o.position.x, P.o.position.z - GF.o.position.z) < 1.3) { const r = gfReward(); SV.money += r; earned(r); earnMin += r; bumpMoney(); fxBurst(GF.o.position.clone().setY(1.2), 'star', 14, 1.4); fxBurst(GF.o.position.clone().setY(1.2), 'coin', 10, 1.2); SFX.milestone && SFX.milestone(); haptic(30);
     let gem = 0; if (Math.random() < 0.35) { gem = 1 + Math.floor(Math.random() * 2); SV.gems += gem; } SV.gold = (SV.gold || 0) + 1; toast('✨ ' + T_('Altın tüy') + ': +₺' + fmt(r) + (gem ? ' · +' + gem + ' 💎' : '')); scene.remove(GF.o); GF = null; save(); return; }
   if (GF.life <= 0) { scene.remove(GF.o); GF = null; } }
 // ---- conveyor: assembly 1 & 2 outputs ride to the test station by themselves ----
@@ -713,7 +714,7 @@ function showTxt(a, b) { SH.el.innerHTML = `<div style="font-size:64px;line-heig
 function showTap() { if (!SH.on) return; const inWin = SH.v < 0 && SH.y < 1.3 && SH.y > 0.22; if (!inWin) { showEnd(); return; }
   const perfect = Math.abs(SH.y - 0.65) < 0.2; SH.combo++; SH.g = Math.min(24, 11 + SH.combo * 0.45); SH.v = Math.sqrt(2 * SH.g * (2.1 + Math.random() * 0.4)); SH.kick = 0.25;
   const per = Math.max(1, Math.round(COLS[bestCol()].v * 0.5 * (1 + lv('kar') * 0.1) * (1 + SH.combo * 0.03) * (perfect ? 2 : 1) * (has('stadyum') ? 2 : 1))); SH.earned += per;
-  const c = SH.crowd[Math.floor(Math.random() * SH.crowd.length)]; if (c) { const o = makeItem('cash'); scene.add(o); o.position.copy(c.o.position).setY(1.6); fly(o, o.position, P.o.position.clone().setY(1.5), 0.35, () => { scene.remove(o); SV.money += per; bumpMoney(); }, 1.2); }
+  const c = SH.crowd[Math.floor(Math.random() * SH.crowd.length)]; if (c) { const o = makeItem('cash'); scene.add(o); o.position.copy(c.o.position).setY(1.6); fly(o, o.position, P.o.position.clone().setY(1.5), 0.35, () => { scene.remove(o); SV.money += per; earned(per); bumpMoney(); }, 1.2); }
   fxBurst(SH.ball.position, perfect ? 'star' : 'spark', perfect ? 6 : 4, 0.8); SFX.pop(); if (perfect && SFX.coin) SFX.coin(); haptic(perfect ? 16 : 8);
   showTxt('x' + SH.combo, perfect ? T_('MÜKEMMEL!') : '+₺' + per); }
 function showEnd() { if (!SH.on) return; SH.on = false; P.act = null; if (SH.ball) { const b = SH.ball; fly(b, b.position, b.position.clone().setY(0.1), 0.3, () => scene.remove(b)); SH.ball = null; }
@@ -1107,7 +1108,9 @@ function actPad(p) {
   if (p.id === 'robot') buildRobotDock();
   if (p.id === 'robot2') buildGarage();
 }
-function unlock(p) { SV.unl.push(p.id); reviewCount(); actPad(p); applyTiers(); SFX.milestone(); haptic(60); if (p.col) SV.gems += 5; toast(p.name + ' açıldı! ' + (p.fx || '') + (p.col ? ' · +5 💎' : '')); confetti(new THREE.Vector3(p.x, 0.5, p.z)); stepDecor(true); save(); refreshPads(); refreshHUD(); setTimeout(maybeInter, 1500); }
+function unlock(p) { SV.unl.push(p.id); reviewCount(); actPad(p); applyTiers(); SFX.milestone(); haptic(60); if (p.col) SV.gems += 5; toast(p.name + ' açıldı! ' + (p.fx || '') + (p.col ? ' · +5 💎' : '')); confetti(new THREE.Vector3(p.x, 0.5, p.z)); stepDecor(true); save(); refreshPads(); refreshHUD(); setTimeout(KARNE_AT.has(p.id) ? () => karneMilestone(p) : maybeInter, 1500); }
+// büyük dönüm noktaları: reklam molası yerine fabrika karnesi önerilir
+const KARNE_AT = new Set(['bina', 'park', 'genis', 'ciftlik', 'bblok', 'cblok', 'muze', 'stadyum', 'anit']);
 
 // ---------------- staff ----------------
 export function spawnStaff() {
@@ -1187,10 +1190,10 @@ function newContract() { const own = CT_COLS.filter(c => c === 'dogal' || has(c)
   const n = Math.min(60, 6 + Math.floor(d * 1.5) + Math.floor(factoryLevel() / 3) * 2); const rw = Math.round(n * COLS[col].v * (3 + Math.min(4, d * 0.15)) * (1 + lv('pazar') * 0.15));
   SV.ct = { col, n, got: 0, rw, gem: Math.min(10, 2 + Math.floor(d / 4)) }; }
 function ctSold(o) { if (!SV.ct || !tutDone()) return; const t = o.userData.type; if (!['toy', 'plush', 'key'].includes(t) || o.userData.col !== SV.ct.col) return;
-  SV.ct.got++; if (SV.ct.got >= SV.ct.n) { const c = SV.ct; SV.money += c.rw; SV.gems += c.gem; SV.ctDone = (SV.ctDone || 0) + 1; reviewCount(); bumpMoney(); SFX.milestone(); haptic(60); toast('Sipariş tamam! +₺' + fmt(c.rw) + ' · +' + c.gem + ' 💎'); confetti(P.o.position.clone().setY(1.5)); SV.ct = null; save(); } }
+  SV.ct.got++; if (SV.ct.got >= SV.ct.n) { const c = SV.ct; SV.money += c.rw; earned(c.rw); SV.gems += c.gem; SV.ctDone = (SV.ctDone || 0) + 1; reviewCount(); bumpMoney(); SFX.milestone(); haptic(60); toast('Sipariş tamam! +₺' + fmt(c.rw) + ' · +' + c.gem + ' 💎'); confetti(P.o.position.clone().setY(1.5)); SV.ct = null; save(); } }
 export const contract = () => SV.ct;
 let earnMin = 0;
-function payCash(v, pile = cashPile, from = new THREE.Vector3(4.0, 1.5, 14.2)) { v = Math.round(v); earnMin += v; const n = Math.max(1, Math.min(10, Math.round(v / 6))); for (let k = 0; k < n; k++) { if (pile.full()) { SV.money += v / n; continue; } const o = makeItem('cash'); o.userData.v = v / n; scene.add(o); const to = pile.slot(pile.n); pile.items.push(o); o.position.copy(from); fly(o, o.position, to, 0.35 + k * 0.05); } SV.made += 1; }
+function payCash(v, pile = cashPile, from = new THREE.Vector3(4.0, 1.5, 14.2)) { v = Math.round(v); earnMin += v; earned(v); const n = Math.max(1, Math.min(10, Math.round(v / 6))); for (let k = 0; k < n; k++) { if (pile.full()) { SV.money += v / n; continue; } const o = makeItem('cash'); o.userData.v = v / n; scene.add(o); const to = pile.slot(pile.n); pile.items.push(o); o.position.copy(from); fly(o, o.position, to, 0.35 + k * 0.05); } SV.made += 1; }
 
 // ---------------- joystick ----------------
 const joy = { on: false, ox: 0, oy: 0, x: 0, y: 0 }; const jb = $('#joy'), jk = $('#joyk');
@@ -1429,6 +1432,23 @@ let moneyBump = 0; export function bumpMoney() { moneyBump = 1; }
 function resize() { layout(); renderer.setSize(VW, VH, false); camera.aspect = VW / VH; camera.fov = VW / VH < 0.6 ? 46 : VW / VH > 1.5 ? 30 : 34; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 let last = performance.now(), saveT = 0, minT = 60, shownMoney = SV.money, hudT = 0, paused = false;
+// ---------------- 2.7 karne fotoğrafları: aynı WebGL tuvaline bir kare çizilir, 2B tuvale kopyalanır, oyun görüntüsü geri gelir ----------------
+function snap(sc, cam, w, h) { const was = renderer.getPixelRatio(), k = Math.min(2, 2048 / w); renderer.setPixelRatio(1); renderer.setSize(Math.round(w * k), Math.round(h * k), false); renderer.shadowMap.needsUpdate = true; renderer.render(sc, cam);
+  const out = document.createElement('canvas'); out.width = w; out.height = h; const c = out.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(renderer.domElement, 0, 0, w, h); renderer.setPixelRatio(was); resize(); return out; }
+export function factoryShot(w, h) { // bütün fabrika tek karede
+  const hid = [arrow, beacon, pRing, ...padObjs.map(o => o.mesh)].filter(o => o && o.visible); hid.forEach(o => { o.visible = false; });
+  const cam = new THREE.PerspectiveCamera(24, w / h, 1, 500), x0 = BOUNDS.x0, x1 = BOUNDS.x1, z0 = Math.max(BOUNDS.z0, has('ciftlik0') ? -15 : -30), z1 = 18.6, at = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2), dir = new THREE.Vector3(0.28, 0.78, 0.95).normalize(), v = new THREE.Vector3();
+  const corners = [x0, x1].flatMap(x => [z0, z1].flatMap(z => [0, 2.5].map(y => [x, y, z]))); let R = 14; for (; R < 260; R += 1) { cam.position.copy(at).addScaledVector(dir, R); cam.lookAt(at); cam.updateMatrixWorld(); if (corners.every(q => { v.set(...q).project(cam); return Math.abs(v.x) < 1.0 && Math.abs(v.y) < 1.06; })) break; }
+  const fog = scene.fog, S = sun.shadow.camera, ext = Math.max(x1 - x0, z1 - z0) * 0.62, old = [S.left, S.right, S.top, S.bottom, S.far], sp = sun.position.clone(), st = sun.target.position.clone();
+  scene.fog = null; Object.assign(S, { left: -ext, right: ext, top: ext, bottom: -ext, far: 120 }); S.updateProjectionMatrix(); sun.position.copy(at).add(new THREE.Vector3(-18, 44, 16)); sun.target.position.copy(at);
+  try { return snap(scene, cam, w, h); } finally { scene.fog = fog; [S.left, S.right, S.top, S.bottom, S.far] = old; S.updateProjectionMatrix(); sun.position.copy(sp); sun.target.position.copy(st); hid.forEach(o => { o.visible = true; }); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }
+}
+let pShot = null, pKey = '';
+export function patronShot(size) { const key = SV.cos.skin + '|' + SV.cos.acc + '|' + size; if (pShot && pKey === key) return pShot; // patronun vesikalığı: giydiği kostüm ve aksesuarla
+  const sc = new THREE.Scene(); sc.environment = scene.environment; sc.environmentIntensity = 0.5; sc.background = new THREE.Color(0xffc20e); const l = new THREE.DirectionalLight(0xffffff, 2.4); l.position.set(-3, 6, 6); sc.add(l, new THREE.HemisphereLight(0xffffff, 0xcc8844, 1.2));
+  const h = makeHero(SV.cos.skin, SV.cos.acc, 1); pose(h, { kickL: 0, kickR: 0, kneeL: 0.1, kneeR: 0.1, armL: [0.2, 0.3, -0.5], armR: [-2.7, 0.3, -0.3] }); h.g.rotation.y = -0.35; sc.add(h.g); sc.updateMatrixWorld(true);
+  const hp = h.head.getWorldPosition(new THREE.Vector3()), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60); cam.position.set(hp.x, hp.y + 0.1, hp.z + 6.6); cam.lookAt(hp.x, hp.y - 0.35, hp.z);
+  pShot = snap(sc, cam, size, size); pKey = key; renderer.render(scene, camera); return pShot; }
 export function setPaused(p) { paused = p; last = performance.now(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); SFX.suspend(true); } else { SFX.suspend(false); last = performance.now(); offlinePopup(); } });
 let SIM = 1; const sunAt = new THREE.Vector3(1e9, 0, 0);

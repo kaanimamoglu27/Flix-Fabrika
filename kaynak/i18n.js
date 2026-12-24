@@ -13,7 +13,7 @@ const EN = {
   'OYNA': 'PLAY', 'DEVAM': 'CONTINUE', 'Kısa mola': 'Quick break', 'deyince kısa bir reklam çıkar, fabrika seni bekler.': 'starts a short ad, the factory waits for you.', '🎵 Müzik açık': '🎵 Music on', '🎵 Müzik kapalı': '🎵 Music off', 'Bonuslar': 'Boosts', 'OYUNCAK': 'TOYS', 'Ayarlar': 'Settings', 'Dolap': 'Wardrobe', 'Mağaza': 'Shop', 'Bonus': 'Boost', 'Tamam': 'OK', 'Hayır': 'No', '▶ İzle': '▶ Watch',
   'Bir FLIX TOYS oyunu': 'A FLIX TOYS game', 'Hindi çiftliğinden oyuncakçıya FLIX üret': 'Make FLIX from turkey farm to toy shop', 'Parmağını sürükleyerek yürü': 'Drag your finger to walk',
   'HEMEN İNDİR': 'GET IT NOW', 'HEMEN OYNA': 'PLAY NOW', "APP STORE’DA": 'ON APP STORE', '🧪 ENDGAME TEST MODU': '🧪 ENDGAME TEST MODE', 'Flix Fabrika': 'Flix Factory', 'FLIX FABRİKA': 'FLIX FACTORY',
-  'Bonus yok': 'No boost', 'aktif': 'active', 'DOLU': 'FULL', 'SİPARİŞ': 'ORDER', 'PATRON SV': 'BOSS LV', 'EN İYİ': 'BEST', 'POPÜLER': 'POPULAR', 'ÖDÜLLÜ REKLAM': 'REWARDED AD',
+  'Bonus yok': 'No boost', 'aktif': 'active', 'DOLU': 'FULL', 'SİPARİŞ': 'ORDER', 'PATRON SV': 'BOSS LV', 'ÖDÜLLÜ REKLAM': 'REWARDED AD',
   // tutorial & toasts
   'Hindiden tüy al': 'Take feathers from the turkey', 'Makineden FLIX tabanı al': 'Take a FLIX base from the machine', 'Standa git: kur, kutula ve test et': 'Go to the stand: build, box and test',
   'Müşteri alsın, parayı topla': 'Let a customer buy, collect the cash', 'Harika! Parayla atölyeni büyüt · +10 💎': 'Great! Grow your workshop with the money · +10 💎', 'Kuruldu · kutulandı': 'Built · boxed',
@@ -63,7 +63,7 @@ const EN = {
   'Kümes, pres ve montaj 2 kat hızlı': 'Coop, press and assembly 2x faster', 'Müşteri Akını': 'Customer Rush', 'Müşteriler 2 kat sık gelir, daha çok alır': 'Customers come 2x as often and buy more',
   'Para Mıknatısı': 'Money Magnet', 'Paralar kendiliğinden cebine gelir': 'Cash flies into your pocket', 'dakika': 'minutes',
   // shop
-  '100 Elmas': '100 Gems', '300 Elmas': '300 Gems', '800 Elmas': '800 Gems', '2000 Elmas': '2000 Gems', 'Başlangıç Paketi': 'Starter Pack', '150 elmas + ₺2.000 + Altın FLIX kostümü': '150 gems + ₺2,000 + Golden FLIX outfit',
+  '100 Elmas': '100 Gems', '300 Elmas': '300 Gems', '800 Elmas': '800 Gems', '2000 Elmas': '2000 Gems', 'Başlangıç Paketi': 'Starter Pack', '150 elmas + ₺2.000 oyun parası + Altın FLIX kostümü': '150 gems + ₺2,000 game cash + Golden FLIX outfit', 'EN UYGUN': 'BEST VALUE', 'Mağaza yükleniyor…': 'Loading the store…', 'Satın alma şu an açık değil. Elmasları reklam izleyerek, siparişlerden ve yeni hindilerden kazanabilirsin.': 'Purchases are not open right now. You can earn gems from ads, orders and new turkeys.', '📋 Fabrika karnen': '📋 Factory report card',
   'Reklamsız': 'No Ads', 'Ara reklamlar kalkar, ödüllü reklamlar isteğe bağlı kalır': 'Removes interstitials, rewarded ads stay optional', 'VIP Fabrika': 'VIP Factory', 'Tüm satışlar kalıcı 2 kat + reklamsız': 'All sales permanently x2 + no ads',
   'Neon yörüngede kaç, rekor kır!': 'Dodge in the neon orbit, set a record!', "FLIX’i düşürmeden sektir!": 'Keep the FLIX up!', 'Futbol bilgini online düelloda göster!': 'Prove your football knowledge in online duels!',
   // colours & cosmetics
@@ -91,7 +91,7 @@ export function T_(s) { if (LANG === 'tr' || s == null) return s; s = String(s);
   const t = s.trim(); let out = EN[t] !== undefined ? s.replace(t, EN[t]) : UP[t] !== undefined ? s.replace(t, UP[t]) : s.replace(RX, (m) => EN[m]); out = out.replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'); if (cache.size < 4000) cache.set(s, out); if (window.__i18nMiss && /[çğıöşüÇĞİÖŞÜâ]|(?<![\p{L}])(ve|sn|dk|bir|için|ile|Senin|kâr|hız|Sv|yok|Bin)(?![\p{L}])/u.test(out)) window.__i18nMiss.add(out); return out; }
 if (LANG === 'en') {
   // canvas text on 3D signs, pads and labels
-  const P = CanvasRenderingContext2D.prototype, f = P.fillText, st = P.strokeText, mt = P.measureText;
+  const P = CanvasRenderingContext2D.prototype, f = P.fillText; P.rawText = f; const st = P.strokeText, mt = P.measureText;
   P.fillText = function (s, ...a) { return f.call(this, T_(s), ...a); }; P.strokeText = function (s, ...a) { return st.call(this, T_(s), ...a); }; P.measureText = function (s) { return mt.call(this, T_(s)); };
   // DOM text: translate now and whenever the UI changes
   const fix = (n) => { if (n.nodeType === 3) { const pt = n.parentNode && n.parentNode.tagName; if (pt === 'SCRIPT' || pt === 'STYLE') return; const v = n.data; if (/[A-Za-zÇĞİÖŞÜçğıöşüâÂ]{2,}|\d,\d/.test(v)) { const t = T_(v); if (t !== v) n.data = t; } } else if (n.nodeType === 1 && n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE') { for (const c of n.childNodes) fix(c); } };

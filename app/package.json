@@ -1,6 +1,6 @@
 {
   "name": "flix-fabrika",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "description": "Flix Fabrika by Flix - Capacitor 8 wrapper",
   "scripts": {
@@ -12,8 +12,10 @@
     "@capacitor-community/admob": "^8.2.1",
     "@capacitor-community/in-app-review": "^8.0.0",
     "@capacitor/core": "^8.5.3",
+    "@capacitor/filesystem": "^8.1.7",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.5.3",
+    "@capacitor/share": "^8.0.4",
     "@capacitor/status-bar": "^8.0.4",
     "cordova-plugin-purchase": "^13.19.1"
   },

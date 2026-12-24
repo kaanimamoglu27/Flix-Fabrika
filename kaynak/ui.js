@@ -2,8 +2,9 @@
 import { SFX } from './sfx.js';
 import { LANG, setLang } from './i18n.js';
 import { UPS, STAFF, SUPS, COS, IAP, AD, COLS, BONUS, bonusTxt, PROMO, ORDERS, spdPct } from './config.js';
-import { SV, save, lv, fmt, spawnStaff, setLook, setFloor, setSound, soundOn, bumpMoney, setPaused, tutDone, profitMult, applyTiers, factoryLevel, bonusOn, bonusLeft, addBonus, setMenu, cosB, ENDGAME, setEndgame, patronLv, patronTier, onUpgrade, setWorkerLook, contract, capOf, hypeInfo , flipRot } from './game.js';
+import { SV, save, lv, fmt, spawnStaff, setLook, setFloor, setSound, soundOn, bumpMoney, setPaused, tutDone, profitMult, applyTiers, factoryLevel, bonusOn, bonusLeft, addBonus, setMenu, cosB, ENDGAME, setEndgame, patronLv, patronTier, onUpgrade, setWorkerLook, contract, capOf, hypeInfo, flipRot, earned, SH } from './game.js';
 import { PADS } from './config.js';
+import { drawKarne, karneText } from './karne.js';
 
 const $ = (s) => document.querySelector(s);
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -51,8 +52,14 @@ function grant(id, txn) {
   if (window.FlixAds && (SV.noads || SV.vip)) window.FlixAds.setAdsRemoved(true);
   SFX.milestone(); save(); refreshHUD(); if (cur === 'shop') render();
 }
-// App: only the App Store's own price is shown ("…" until StoreKit answers), never the sample ₺ price. Web has no payments: TR shows the sample price, EN a neutral demo label.
-const priceOf = (p) => NATIVE ? ((window.FlixNative && window.FlixNative.price(p.id)) || '…') : LANG === 'en' ? 'DEMO' : p.price;
+// App: only the store's own price is shown, never the sample ₺ price. A product without a store price is not listed at all
+// (Google Play has no products yet: the shop then says so instead of showing dead buttons). Web has no payments: TR shows the sample price, EN a neutral demo label.
+const T0 = Date.now(), STORE_WAIT = 10000;
+const storePrice = (p) => (window.FlixNative && window.FlixNative.price(p.id)) || null;
+const priceOf = (p) => NATIVE ? storePrice(p) : LANG === 'en' ? 'DEMO' : p.price;
+// "En uygun": only on the gem pack whose real price per gem is the lowest of the packs on sale
+const micros = (p) => NATIVE ? (window.FlixNative && window.FlixNative.micros && window.FlixNative.micros(p.id)) || 0 : +p.price.replace(/[^0-9,]/g, '').replace(',', '.');
+function bestGems(list) { const g = list.filter(p => p.kind === 'gems').map(p => [p.id, micros(p) / p.n]); if (g.length < 2 || g.some(q => !q[1])) return null; g.sort((a, b) => a[1] - b[1]); return g[0][1] < g[1][1] ? g[0][0] : null; }
 async function buy(p) {
   if (NATIVE && window.FlixNative) { const r = await window.FlixNative.buy(p.id); if (r === 'pending') toast('Onay bekleniyor, gelince eklenecek'); else if (!r) toast('Satın alma tamamlanmadı'); return; }
   // web: gerçek ödeme yok, açıkça demo
@@ -103,7 +110,7 @@ function render() {
   if (cur === 'ofis') {
     T.textContent = 'Ofis'; const t = tab.ofis || 'Patron'; TB.innerHTML = ['Patron', 'Fabrika'].map(k => `<button class="tb ${t === k ? 'on' : ''}" data-t="${k}">${k}</button>`).join('');
     const pt = patronTier(), cb = cosB(), up = Object.values(SV.up).reduce((a, b) => a + (b || 0), 0);
-    h += `<div class="pcard"><div class="pt" style="--pc:#${pt[1].toString(16).padStart(6, '0')}"><small>${pt[2].toLocaleUpperCase('tr-TR')}</small><b>${patronLv()}</b><small>PATRON SV</small></div><div class="ps"><span>👟 <b>+${spdPct(lv('spd')) + Math.round(cb.spd * 100)}%</b> hız</span><span>📦 <b>${capOf()}</b> taşıma</span><span>💰 <b>x${profitMult().toFixed(2).replace('.', ',')}</b> kâr</span><span>📈 <b>₺${fmt(SV.ipm || 0)}</b>/dk</span><span>🏆 <b>${Math.min(12, Math.floor(up / 6))}</b>/12 kupa</span><span>📋 <b>${SV.ctDone || 0}</b> sipariş</span></div></div>`;
+    h += `<div class="pcard"><div class="pt" style="--pc:#${pt[1].toString(16).padStart(6, '0')}"><small>${pt[2].toLocaleUpperCase('tr-TR')}</small><b>${patronLv()}</b><small>PATRON SV</small></div><div class="ps"><span>👟 <b>+${spdPct(lv('spd')) + Math.round(cb.spd * 100)}%</b> hız</span><span>📦 <b>${capOf()}</b> taşıma</span><span>💰 <b>x${profitMult().toFixed(2).replace('.', ',')}</b> kâr</span><span>📈 <b>₺${fmt(SV.ipm || 0)}</b>/dk</span><span>🏆 <b>${Math.min(12, Math.floor(up / 6))}</b>/12 kupa</span><span>📋 <b>${SV.ctDone || 0}</b> sipariş</span></div></div><button class="krnB" data-a="karne">📋 Fabrika karnen</button>`;
     for (const u of UPS.filter(u => u.grp === t && (!u.need || SV.unl.includes(u.need)))) { const l = lv(u.id), max = l >= u.max, c = upCost(u, l);
       h += row({ icon: u.icon, name: u.name, lvl: 'Sv ' + (l + 1) + (u.max === Infinity ? ' · ∞' : ''), desc: max ? u.desc(l) + ' · en üst seviye' : u.desc(l) + ' → ' + u.desc(l + 1), btn: max ? 'TAMAM' : money(c), btnCls: max ? 'max' : SV.money >= c ? '' : 'no', act: 'up:' + u.id, dis: max, ad: max ? null : adLbl, adAct: 'adup:' + u.id }); }
     h += '<p class="note">Kâr, Reklam ve Sipariş primi sınırsız yükselir. Her 6 seviyede ofis rafına bir kupa gelir.</p>';
@@ -131,12 +138,15 @@ function render() {
     T.textContent = LANG === 'en' ? 'How to play' : 'Nasıl oynanır'; h += howHTML();
   } else if (cur === 'menu') {
     T.textContent = 'Ayarlar';
-    h += `<div class="set col"><button data-a="howto">❓ ${LANG === 'en' ? 'How to play' : 'Nasıl oynanır'}</button><button data-a="snd">${soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button><button data-a="mus">${SFX.music() ? '🎵 Müzik açık' : '🎵 Müzik kapalı'}</button><button data-a="lang">🌐 ${LANG === 'tr' ? 'Dil: Türkçe → English' : 'Language: English → TR'}</button><button data-a="home">🏠 Ana menüye dön</button>${NATIVE || !(ENDGAME || /[?&]debug\b/.test(location.search)) ? '' : `<button data-a="endg">${ENDGAME ? '↩ Normal oyuna dön' : '🧪 Endgame modu (test)'}</button>`}${NATIVE ? '<button data-a="restore">Satın alımları geri yükle</button>' : ''}<button data-flixlegal="legal">📜 Yasal Bilgiler</button><button data-flixlegal="about">ℹ️ Hakkında</button></div><p class="note">Flix Fabrika · FLIX TOYS</p>`;
+    h += `<div class="set col"><button data-a="howto">❓ ${LANG === 'en' ? 'How to play' : 'Nasıl oynanır'}</button>${tutDone() ? '<button data-a="karne">📋 Fabrika karnen</button>' : ''}<button data-a="snd">${soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button><button data-a="mus">${SFX.music() ? '🎵 Müzik açık' : '🎵 Müzik kapalı'}</button><button data-a="lang">🌐 ${LANG === 'tr' ? 'Dil: Türkçe → English' : 'Language: English → TR'}</button><button data-a="home">🏠 Ana menüye dön</button>${NATIVE || !(ENDGAME || /[?&]debug\b/.test(location.search)) ? '' : `<button data-a="endg">${ENDGAME ? '↩ Normal oyuna dön' : '🧪 Endgame modu (test)'}</button>`}${NATIVE ? '<button data-a="restore">Satın alımları geri yükle</button>' : ''}<button data-flixlegal="legal">📜 Yasal Bilgiler</button><button data-flixlegal="about">ℹ️ Hakkında</button></div><p class="note">Flix Fabrika · FLIX TOYS</p>`;
   } else if (cur === 'shop') {
     T.textContent = 'Mağaza'; const g = gemAdState();
     h += `<div class="row free"><div class="ic">▶</div><div class="mid"><b>Reklam izle: +${AD.gemsPerAd} 💎</b><span>${g.left <= 0 ? 'Bugünlük bitti' : g.wait > 0 ? mins(g.wait) + ' sonra' : 'Bugün ' + g.left + ' hak'}</span></div><button class="buy" data-a="adgem" ${g.left <= 0 || g.wait > 0 ? 'disabled' : ''}>İZLE</button></div>`;
-    for (const p of IAP) { const owned = p.once && SV[p.kind]; if (p.kind === 'noads' && SV.vip) continue;
-      h += `<div class="row ${p.tag ? 'hot' : ''}"><div class="ic">${p.kind === 'gems' ? '💎' : p.kind === 'noads' ? '🚫' : p.kind === 'vip' ? '⭐' : '🎁'}</div><div class="mid"><b>${p.name}${p.tag ? ` <em>${p.tag}</em>` : ''}</b><span>${p.desc || 'Bonuslu kostümler ve süreli bonuslar için'}</span></div><button class="buy ${owned ? 'max' : 'iap'}" data-a="iap:${p.id}" ${owned ? 'disabled' : ''}>${owned ? 'ALINDI' : priceOf(p)}</button></div>`; }
+    const sale = IAP.filter(p => (!p.once || !SV[p.kind]) && !(p.kind === 'noads' && SV.vip) && priceOf(p)), best = bestGems(sale);
+    for (const p of IAP) { const owned = p.once && SV[p.kind]; if (!owned && !sale.includes(p)) continue;
+      h += `<div class="row ${p.id === best ? 'hot' : ''}"><div class="ic">${p.kind === 'gems' ? '💎' : p.kind === 'noads' ? '🚫' : p.kind === 'vip' ? '⭐' : '🎁'}</div><div class="mid"><b>${p.name}${p.id === best ? ' <em>EN UYGUN</em>' : ''}</b><span>${p.desc || 'Bonuslu kostümler ve süreli bonuslar için'}</span></div><button class="buy ${owned ? 'max' : 'iap'}" data-a="iap:${p.id}" ${owned ? 'disabled' : ''}>${owned ? 'ALINDI' : priceOf(p)}</button></div>`; }
+    if (NATIVE && !sale.length && !(SV.vip && SV.starter)) { const wait = T0 + STORE_WAIT - Date.now(); if (wait > 0) { clearTimeout(tab.sh); tab.sh = setTimeout(() => { if (cur === 'shop') render(); }, wait + 50); }
+      h += `<p class="note">${wait > 0 ? 'Mağaza yükleniyor…' : 'Satın alma şu an açık değil. Elmasları reklam izleyerek, siparişlerden ve yeni hindilerden kazanabilirsin.'}</p>`; }
     h += `<div class="promo"><b>DİĞER FLIX OYUNLARI</b><div>${PROMO.map(p => `<button data-a="promo:${p.id}" style="background:${p.bg}"><img src="${window['AD_' + p.id.toUpperCase()] || ''}" alt=""><span><b>${p.name}</b><small>${p.txt}</small></span></button>`).join('')}</div></div>`;
     h += `<div class="set"><button data-a="snd">${soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button>${NATIVE ? '<button data-a="restore">Satın alımları geri yükle</button>' : '<span>Web sürümü: ödemeler demo</span>'}</div>`;
   }
@@ -159,6 +169,7 @@ async function onAct(a) {
   else if (k === 'bad') { const b = BONUS.find(q => q.id === x); const r = await adRewarded(); if (r === 'rewarded') { addBonus(x, b.min); SFX.milestone(); toast(b.name + ' · ' + b.min + ' dakika!'); } else if (r !== 'busy') toast('Reklam şu an yok, biraz sonra dene'); }
   else if (k === 'bgem') { const b = BONUS.find(q => q.id === x); if (SV.gems < b.gem) { toast('Elmas yetmiyor'); openPanel('shop'); return; } SV.gems -= b.gem; addBonus(x, b.min); SFX.milestone(); toast(b.name + ' · ' + b.min + ' dakika!'); }
   else if (k === 'endg') { if (NATIVE) return; confirmBox(ENDGAME ? '<b>Normal oyuna dönülsün mü?</b><br><small>Endgame kaydı saklanır.</small>' : '<b>Endgame test modu</b><br><small>Her şey açık, geliştirmeler orta seviyede, sakin tempo. Normal kaydın ayrı saklanır.</small>', ENDGAME ? 'Normal oyuna dön' : 'Endgame modunu aç', () => setEndgame(!ENDGAME)); return; }
+  else if (k === 'karne') { karneBox(LANG === 'en' ? 'Your factory report card' : 'Fabrika karnen', LANG === 'en' ? 'Your factory as it stands right now.' : 'Fabrikanın şu anki hali.'); return; }
   else if (k === 'home') { closePanel(); showMenu(true); reviewMenu(); return; }
   else if (k === 'restore') { try { const ids = await window.FlixNative.restore(); toast(ids.length ? 'Satın alımlar geri yüklendi' : 'Geri yüklenecek satın alım yok'); } catch { toast('Mağazaya ulaşılamadı'); } }
   refreshHUD(); if (cur) render();
@@ -177,11 +188,20 @@ export function refreshHUD() {
   const c = contract(); const ce = $('#ct'); if (c && tutDone()) { const h = `<small>SİPARİŞ</small><b><i style="background:${COLS[c.col].f}"></i>${COLS[c.col].n} FLIX ${c.got}/${c.n}</b><u><s style="width:${Math.round(c.got / c.n * 100)}%"></s></u><em>₺${fmt(c.rw)} · +${c.gem}💎</em>`; if (ce.dataset.h !== h) { ce.innerHTML = h; ce.dataset.h = h; } ce.style.display = ''; } else ce.style.display = 'none';
 }
 function confirmBox(html, okTxt, ok, alt) {
-  const M = $('#modal'); $('#mBody').innerHTML = html; const b = $('#mOk'), b2 = $('#mAlt'); b.textContent = okTxt; b.disabled = false; $('#mX').style.display = ''; b2.style.display = alt ? '' : 'none'; if (alt) b2.innerHTML = alt.txt;
+  const M = $('#modal'); $('#mCard').classList.remove('karne'); $('#mBody').innerHTML = html; const b = $('#mOk'), b2 = $('#mAlt'); b.textContent = okTxt; b.disabled = false; $('#mX').style.display = ''; b2.style.display = alt ? '' : 'none'; if (alt) b2.innerHTML = alt.txt;
   M.classList.add('show'); setPaused(true);
   const close = () => { M.classList.remove('show'); setPaused(false); };
   b.onclick = () => { close(); ok && ok(); }; b2.onclick = () => { close(); alt && alt.fn(); }; $('#mX').onclick = close;
 }
+// 2.7 fabrika karnesi: kart önizlemesi, ana düğme DEVAM, ikinci düğme arkadaşa gönder. Burada reklam açılmaz.
+export async function karneMilestone(p) { if (!tutDone() || panelOpen() || adBusy || modalOpen() || SH.on || document.body.classList.contains('menu')) return;
+  await karneBox(p.name + ' açıldı!', LANG === 'en' ? 'Your factory report card is ready.' : 'Fabrika karnen hazır.'); }
+async function karneBox(title, sub) { const en = LANG === 'en'; let cv; try { cv = await drawKarne(); } catch (e) { console.warn('karne', e); return; } if (modalOpen()) return;
+  confirmBox(`<b>${title}</b><br><small>${sub}</small>`, 'DEVAM', null, { txt: '', fn: null }); const M = $('#mCard'), b = $('#mOk'), b2 = $('#mAlt'), say = en ? 'Challenge a friend' : 'Arkadaşına meydan oku';
+  M.classList.add('karne'); const ph = document.createElement('div'); ph.id = 'krnP'; ph.appendChild(cv); $('#mBody').prepend(ph); b2.textContent = say;
+  b.disabled = b2.disabled = true; setTimeout(() => { b.disabled = b2.disabled = false; }, 700); // yürürken basılı parmak düğmeye denk gelmesin
+  b2.onclick = async () => { if (b2.disabled) return; b2.disabled = true; const r = window.FlixShare ? await window.FlixShare.send(cv, { game: 'fabrika', title: en ? 'Flix Factory' : 'Flix Fabrika', text: karneText() }) : 'failed'; b2.disabled = false;
+    if (r === 'failed') { b2.textContent = en ? 'Could not send, try again' : 'Gönderilemedi, tekrar dene'; } else if (r === 'saved') b2.textContent = en ? 'Picture saved' : 'Resim kaydedildi'; else b2.textContent = say; }; }
 // oyun alanında beliren reklam kutusu: üstüne basınca 'reklam izle, boost al' kartı
 export function boostOffer(id, cb) { const b = BONUS.find(q => q.id === id); let done = false; const fin = (ok) => { if (done) return; done = true; cb(ok); };
   confirmBox(`<div style="font-size:44px;line-height:1">📺</div><b>Reklam izle, boost al!</b><br><span style="font-size:26px">${b.icon}</span> <b>${b.name}</b> · ${b.min} dakika<br><small>${b.desc}</small>`, 'Hayır', () => fin(false), { txt: '▶ İzle', fn: async () => { const r = await adRewarded(); if (r === 'rewarded') { addBonus(id, b.min); SFX.milestone(); toast(b.icon + ' ' + b.name + ' · ' + b.min + ' dakika!'); fin(true); } else { if (r !== 'busy') toast('Reklam şu an yok, biraz sonra dene'); fin(false); } } });
@@ -190,9 +210,9 @@ export function boostOffer(id, cb) { const b = BONUS.find(q => q.id === id); let
 export function offlinePopup() {
   if (modalOpen() || adBusy || !SV.lastSeen || !(SV.staff.tas || SV.staff.kas)) return; const away = Math.min(AD.offlineCapMin, (Date.now() - SV.lastSeen) / 60000); if (away < 2) return;
   const earn = Math.round(Math.max(20, SV.ipm) * AD.offlineShare * away * (SV.vip ? 2 : 1)); if (earn < 10) return;
-  SV.money += earn; bumpMoney(); save(); // hemen yatar: kart kapatılsa da, uygulama kapansa da para kaybolmaz
+  SV.money += earn; earned(earn); bumpMoney(); save(); // hemen yatar: kart kapatılsa da, uygulama kapansa da para kaybolmaz
   confirmBox(`<div class="big">💤</div><b>Sen yokken elemanların çalıştı</b><br><small>${Math.round(away)} dakika · fabrika kazancı</small><div class="amt">₺${fmt(earn)}</div>`, 'Al', null,
-    { txt: '▶ 2 katı al', fn: async () => { const r = await adRewarded(); if (r === 'rewarded') { SV.money += earn; bumpMoney(); save(); } toast(r === 'rewarded' ? '2 kat kazanç alındı!' : 'Kazanç alındı'); } });
+    { txt: '▶ 2 katı al', fn: async () => { const r = await adRewarded(); if (r === 'rewarded') { SV.money += earn; earned(earn); bumpMoney(); save(); } toast(r === 'rewarded' ? '2 kat kazanç alındı!' : 'Kazanç alındı'); } });
 }
 export function showMenu(on) { document.body.classList.toggle('menu', on); setMenu(on); if (on) { closePanel(); $('#mmLv').textContent = 'Fabrika Sv ' + factoryLevel(); $('#mmMoney').textContent = '₺' + fmt(SV.money); $('#mmGems').textContent = fmt(SV.gems) + ' 💎'; $('#mmEnd').style.display = ENDGAME ? '' : 'none'; $('#mmPlay b').textContent = SV.tut ? 'DEVAM' : 'OYNA'; } if (window.FlixAds) window.FlixAds.setScreen(on ? 'menu' : 'game'); }
 export function initUI() {

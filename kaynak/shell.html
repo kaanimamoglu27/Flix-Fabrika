@@ -189,6 +189,14 @@ html.land #mCard{max-height:calc(var(--lh) - 24px);overflow-y:auto;padding:18px 
 html.land #mBody .big{font-size:34px}html.land #mBtns button{height:44px}
 html.land #adL{flex-direction:row;flex-wrap:wrap;gap:10px 24px;padding:0 60px}html.land #adL img{width:120px;height:120px}html.land #adL h2{font-size:42px}
 html.land .hw img{width:38%;max-width:150px}
+/* ===== 2.7 fabrika karnesi: solda kart, sağda yazı ve düğmeler; ofis panelindeki düğme ===== */
+.krnB{height:42px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);color:var(--navy);font-weight:800;font-size:14px;flex:0 0 auto}
+#krnP{margin:0 auto 10px}#krnP canvas{display:block;height:min(46vh,340px);margin:0 auto;border-radius:12px;box-shadow:0 5px 14px rgba(11,31,63,.35)}
+#mCard.karne{max-width:420px}#mCard.karne #mBtns{flex-direction:column-reverse}
+#mCard.karne #mOk{background:linear-gradient(#ffe066,#ffc20e);color:#3b2508;box-shadow:0 4px 0 #b9770c;order:1}#mCard.karne #mAlt{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:18px;order:0}#mCard.karne #mAlt:disabled{opacity:.5}
+html.land #mCard.karne{max-width:min(600px,calc(var(--lw) - 90px));min-height:0;padding:14px 18px 14px calc((min(var(--lh) - 24px,384px) - 28px) * .8 + 32px);display:flex;flex-direction:column;justify-content:center;height:calc(var(--lh) - 24px);max-height:384px}
+html.land #mCard.karne #krnP{position:absolute;left:14px;top:14px;bottom:14px;margin:0;display:flex;align-items:center}html.land #mCard.karne #krnP canvas{height:auto;width:auto;max-height:100%;max-width:calc((min(var(--lh) - 24px,384px) - 28px) * .8)}
+html.land #mCard.karne #mBody{padding-top:26px}html.land #mCard.karne #mBody b{font-family:var(--disp);font-style:italic;font-weight:900;font-size:27px;line-height:1.05}
 </style></head><body>/*INTRO*/
 <div id="wrap"><canvas id="gl"></canvas><button id="bFlip">⟲ Ters mi? Çevir</button>
 <div id="money"><i>₺</i><b>0</b></div>
@@ -214,6 +222,7 @@ html.land .hw img{width:38%;max-width:150px}
 <div id="adL"><span id="adKind"></span><button id="adX">5</button><img id="adImg" src="" alt=""><h2 id="adName">FLIX</h2><p id="adTxt"></p><button id="adGo">HEMEN İNDİR</button><small>Bir FLIX TOYS oyunu</small></div>
 <div id="hint">Parmağını sürükleyerek yürü</div></div>
 <script>window.FLIX_LOGO="/*LOGO*/";/*ADS*//*HOWTO*/</script>
+<script>/*SHARE*/</script>
 <script>/*GAME*/</script>
 <script>/*SES*/</script>
 <script>/* FLIX legal */

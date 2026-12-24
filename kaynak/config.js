@@ -180,10 +180,10 @@ export const BONUS = [
 // Gerçek para ürünleri (App Store kimlikleri app/www/native-bridge.js ile aynı olmalı). price: web/demoda gösterilen yedek fiyat.
 export const IAP = [
   { id: 'fab_gems_100', kind: 'gems', n: 100, name: '100 Elmas', price: '₺29,99' },
-  { id: 'fab_gems_300', kind: 'gems', n: 300, name: '300 Elmas', price: '₺79,99', tag: 'POPÜLER' },
+  { id: 'fab_gems_300', kind: 'gems', n: 300, name: '300 Elmas', price: '₺79,99' },
   { id: 'fab_gems_800', kind: 'gems', n: 800, name: '800 Elmas', price: '₺179,99' },
-  { id: 'fab_gems_2000', kind: 'gems', n: 2000, name: '2000 Elmas', price: '₺399,99', tag: 'EN İYİ' },
-  { id: 'fab_starter', kind: 'starter', name: 'Başlangıç Paketi', price: '₺49,99', desc: '150 elmas + ₺2.000 + Altın FLIX kostümü', once: true },
+  { id: 'fab_gems_2000', kind: 'gems', n: 2000, name: '2000 Elmas', price: '₺399,99' },
+  { id: 'fab_starter', kind: 'starter', name: 'Başlangıç Paketi', price: '₺49,99', desc: '150 elmas + ₺2.000 oyun parası + Altın FLIX kostümü', once: true },
   { id: 'fab_noads', kind: 'noads', name: 'Reklamsız', price: '₺89,99', desc: 'Ara reklamlar kalkar, ödüllü reklamlar isteğe bağlı kalır', once: true },
   { id: 'fab_vip', kind: 'vip', name: 'VIP Fabrika', price: '₺149,99', desc: 'Tüm satışlar kalıcı 2 kat + reklamsız', once: true },
 ];

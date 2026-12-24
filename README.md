@@ -1,6 +1,6 @@
 # Flix Fabrika
 
-Flix Toys'un fabrika oyunu (sürüm 2.6, yatay). Hindi çiftliğinden FLIX üret, test et, paketle, sat; fabrikanı büyüt.
+Flix Toys'un fabrika oyunu (sürüm 2.7, yatay). Hindi çiftliğinden FLIX üret, test et, paketle, sat; fabrikanı büyüt.
 
 **Oyna:** https://kaanimamoglu27.github.io/Flix-Fabrika/
 
@@ -9,6 +9,16 @@ Flix Toys'un fabrika oyunu (sürüm 2.6, yatay). Hindi çiftliğinden FLIX üret
 - `app/` iOS uygulaması (Capacitor 8, com.flixtoys.fabrika)
 
 Not: 🧪 Endgame test modu yalnızca web'de `?debug` ile görünür; iOS uygulamasında tamamen kapalı (2.0.1).
+
+## 2.7 (2026-12-24): fabrika karnesi, puan penceresi, mağaza dilleri
+- **Fabrika karnesi** (`kaynak/karne.js`): oyuncunun kendi fabrikasının fotoğrafı, seviyesi, unvanı ve gerçek sayılarıyla 1080x1350 kart. Büyük bölümler açılınca (Fabrika binası, Oyun parkı, Yeni salon, Büyük çiftlik, B Blok, C Blok, Müze, Stadyum, Anıt) kendiliğinden, Ofis ve Ayarlar panelinden istenince açılır. Ana düğme DEVAM, ikinci düğme "Arkadaşına meydan oku". O molada reklam yok, paylaşmanın ödülü yok.
+- Toplam kazanç (`SV.earn`) 2.7'den itibaren sayılır. Eski kayıtta toplam bilinmediği için kart "Dakikada kazanç" yazar.
+- Paylaşma: `app/www/flix-share.js` (`@capacitor/share` + `@capacitor/filesystem`; web'de tarayıcının paylaşma penceresi ya da indirme). `build.py` dosyayı `/*SHARE*/` yerine koyar, uygulama da aynı kopyayı kullanır.
+- **Ara reklam:** tek yol "Kısa mola" kartındaki DEVAM (1 sn kilitli) ve ardından dokunma perdesi. Oyuncu 3 sn boyunca dokunmayı bırakmazsa reklam o sefer hiç açılmaz. `reklam-devam-dugmesi` dalındaki ikinci reklam yolu alınmadı.
+- **Değerlendirme penceresi:** `flix-review.js`, yalnız mağazanın resmî penceresi, ana menüye dönünce (test: `node app/tools/test_flix_review.js`).
+- **Mağaza:** fiyatı mağazadan gelmeyen ürün listelenmez; hiç ürün yoksa (Google Play) kısa bir açıklama çıkar. "En uygun" yalnız elmas başına gerçek fiyatı en düşük pakette yazar, "Popüler" kaldırıldı. Başlangıç paketindeki ₺2.000'in oyun parası olduğu yazıyor.
+- **App Store dilleri:** `app/tools/ios_langs.py` tr ve en için `.lproj` klasörü ve PrivacyInfo ekler.
+- `build.py`: `fonts/` klasörü yoksa yazı tiplerini `../index.html` içinden alır. Derleme için `kaynak/` içinde `npm i --no-save three@0.170.0 esbuild` yeter; `index.html` artık elle yamanmıyor.
 
 ## Ses 2, reklam molası, akıcılık (2026-12-12)
 - **Ses:** `kaynak/flix-ses.js` v2 + `kaynak/ses.js` (fabrikanın kendi çalgıları: çelik levha, buhar borusu, piston, dişli, bant). Sesler bir Worker içinde hazırlanır, oyun sırasında iş yapılmaz. Ayarlarda ayrı **Müzik açık/kapalı** düğmesi (`flix_fabrika_mus`).

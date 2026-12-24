@@ -8,7 +8,8 @@
   ADMOB_APP_ID / ADMOB_REWARDED_ID / ADMOB_INTERSTITIAL_ID / ADMOB_BANNER_ID (GitHub secrets FABRIKA_ADMOB_*) override them and are
   written into the app's copy of ads-config.js. Missing or malformed ids fall back to Google's TEST ids.
 - optional env BUILD_NUMBER / APP_VERSION set the build number and version shown in the App Store"""
-import json, os, plistlib, subprocess, pathlib, re, shutil
+import json, os, plistlib, subprocess, pathlib, re, shutil, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import ios_langs
 app = pathlib.Path(__file__).resolve().parent.parent
 ios = app / 'ios' / 'App'
 pl_path = ios / 'App' / 'Info.plist'
@@ -38,9 +39,8 @@ if app_id and not real_units: print('NOTE: real AdMob app id but no real ad unit
 pl['GADApplicationIdentifier'] = app_id or TEST_APP_ID
 pl['NSUserTrackingUsageDescription'] = 'Reklamları sana daha uygun göstermek için kullanılır. Hayır dersen oyun aynı şekilde çalışır. / Used to show you more relevant ads. If you say no, the game works the same.'
 pl['SKAdNetworkItems'] = [{'SKAdNetworkIdentifier': i} for i in ['cstr6suwn9.skadnetwork', '4fzdc2evr5.skadnetwork', '2fnua5tdw4.skadnetwork', 'ydx93a7ass.skadnetwork', 'p78axxw29g.skadnetwork', 'v72qych5uu.skadnetwork', 'ludvb6z3bs.skadnetwork', 'cp8zw746q7.skadnetwork', '3sh42y64q3.skadnetwork', 'c6k4g5qg8m.skadnetwork', 's39g8k73mm.skadnetwork', '3qy4746246.skadnetwork', 'hs6bdukanm.skadnetwork', 'mlmmfzh3r3.skadnetwork', 'v4nxqhlyqp.skadnetwork', 'wzmmz9fp6w.skadnetwork', 'su67r6k2v3.skadnetwork', 'yclnxrl5pm.skadnetwork', '7ug5zh24hu.skadnetwork', 'gta9lk7p23.skadnetwork', 'vutu7akeur.skadnetwork', 'y5ghdn5j9k.skadnetwork', 'v9wttpbfk9.skadnetwork', 'n38lu8286q.skadnetwork', '47vhws6wlr.skadnetwork', 'kbd757ywx3.skadnetwork', '9t245vhmpl.skadnetwork', 'a2p9lx4jpn.skadnetwork', '22mmun2rn5.skadnetwork', '4468km3ulz.skadnetwork', '2u9pt9hc89.skadnetwork', '8s468mfl3y.skadnetwork', 'ppxm28t8ap.skadnetwork', 'uw77j35x4d.skadnetwork', 'pwa73g5rt2.skadnetwork', '578prtvx9j.skadnetwork', '4dzt52r2t5.skadnetwork', 'tl55sbb4fm.skadnetwork', 'e5fvkxwrpn.skadnetwork', '8c4e2ghe7u.skadnetwork', '3rd42ekr43.skadnetwork', '3qcr597p9d.skadnetwork']]
-# Languages the game ships with: without this the App Store lists the app as English only (Xcode's default region)
-pl['CFBundleDevelopmentRegion'] = 'tr'
-pl['CFBundleLocalizations'] = ['tr']
+# Languages the game really has. The App Store reads them from the .lproj folders (ios_langs.py), not from this list.
+LANGS = ['tr', 'en']; ios_langs.plist(pl, LANGS); ios_langs.write_files(ios / 'App', LANGS, {l: 'Flix Fabrika' for l in LANGS})
 with open(pl_path, 'wb') as f: plistlib.dump(pl, f)
 xc = ios / 'App' / 'Assets.xcassets'
 shutil.copy(app / 'store' / 'icon-1024.png', xc / 'AppIcon.appiconset' / 'AppIcon-512@2x.png')
@@ -78,6 +78,7 @@ if device_family_count == 0:
 if any(v.strip().strip('"') != '1' for v in re.findall(r'TARGETED_DEVICE_FAMILY\s*=\s*([^;]+);', s)):
     raise RuntimeError('iPhone-only device family validation failed')
 print('Validated iPhone-only TARGETED_DEVICE_FAMILY for', device_family_count, 'Xcode build configurations')
+s = ios_langs.project(s, LANGS)
 if os.environ.get('BUILD_NUMBER'): s = re.sub(r'CURRENT_PROJECT_VERSION = [^;]+;', 'CURRENT_PROJECT_VERSION = %s;' % os.environ['BUILD_NUMBER'], s)
 if os.environ.get('APP_VERSION'): s = re.sub(r'MARKETING_VERSION = [^;]+;', 'MARKETING_VERSION = %s;' % os.environ['APP_VERSION'], s)
 pbx.write_text(s)
