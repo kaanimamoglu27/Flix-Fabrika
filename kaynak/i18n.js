@@ -94,7 +94,7 @@ if (LANG === 'en') {
   const P = CanvasRenderingContext2D.prototype, f = P.fillText; P.rawText = f; const st = P.strokeText, mt = P.measureText;
   P.fillText = function (s, ...a) { return f.call(this, T_(s), ...a); }; P.strokeText = function (s, ...a) { return st.call(this, T_(s), ...a); }; P.measureText = function (s) { return mt.call(this, T_(s)); };
   // DOM text: translate now and whenever the UI changes
-  const fix = (n) => { if (n.nodeType === 3) { const pt = n.parentNode && n.parentNode.tagName; if (pt === 'SCRIPT' || pt === 'STYLE') return; const v = n.data; if (/[A-Za-zÇĞİÖŞÜçğıöşüâÂ]{2,}|\d,\d/.test(v)) { const t = T_(v); if (t !== v) n.data = t; } } else if (n.nodeType === 1 && n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE') { for (const c of n.childNodes) fix(c); } };
+  const fix = (n) => { if (n.nodeType === 3) { const pt = n.parentNode && n.parentNode.tagName; if (pt === 'SCRIPT' || pt === 'STYLE' || (n.parentNode && n.parentNode.classList && n.parentNode.classList.contains('iap'))) return; /* a store price stays exactly as the store writes it */ const v = n.data; if (/[A-Za-zÇĞİÖŞÜçğıöşüâÂ]{2,}|\d,\d/.test(v)) { const t = T_(v); if (t !== v) n.data = t; } } else if (n.nodeType === 1 && n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE') { for (const c of n.childNodes) fix(c); } };
   const start = () => { document.documentElement.lang = 'en'; fix(document.body); new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); };
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
 }
