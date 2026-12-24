@@ -25,7 +25,8 @@ class G:
     def w(s, ms): s.p.wait_for_timeout(ms)
     def ev(s, j): return s.p.evaluate(j)
     def shot(s, n): s.p.screenshot(path=str(OUT / (n + '.png')))
-    def tap(s, sel): s.p.locator(sel).first.tap()
+    def tap(s, sel):  # a real touch at the middle of the button (some buttons pulse, so Playwright's own tap would wait for ever)
+        l = s.p.locator(sel).first; l.wait_for(state='visible'); s.ev("(()=>{const e=document.querySelector(%s),r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'center'})})()" % json.dumps(sel)); s.w(60); q = l.bounding_box(); s.p.touchscreen.tap(q['x'] + q['width'] / 2, q['y'] + q['height'] / 2)
     def play(s): s.tap('#mmPlay'); s.w(900)
     def close(s, t): ok(not s.errs, t + ': no page errors %s' % s.errs[:2]); s.ctx.close()
 FIT = """(sel)=>{const r=document.querySelector(sel).getBoundingClientRect(),bad=[];if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push('outside '+[r.left,r.top,r.right,r.bottom].map(Math.round));
