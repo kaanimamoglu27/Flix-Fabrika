@@ -41,7 +41,7 @@ def card(g, n):
     d = g.ev("()=>{const c=document.querySelector('#krnP canvas');return c&&[c.width,c.height,c.toDataURL('image/png')]}"); ok(d and d[0] == 1080 and d[1] == 1350, n + ': card is 1080x1350')
     if d: (OUT / (n + '.png')).write_bytes(base64.b64decode(d[2].split(',')[1]))
 def first(b):
-    for loc, want in [('tr-TR', 'tr'), ('de-DE', 'en'), ('en-US', 'en')]:
+    for loc, want in [('tr-TR', 'tr'), ('de-DE', 'de'), ('pt-BR', 'en'), ('en-US', 'en')]:
         g = G(b, lang=loc); ok(g.ev("()=>document.documentElement.lang") == want, 'first start %s opens in %s' % (loc, want))
         g.shot('ilk-menu-' + loc[:2]); g.play(); g.w(1500); g.shot('ilk-oyun-' + loc[:2]); ok(g.ev("()=>document.querySelector('#goal').classList.contains('show')"), 'first seconds: a goal is shown: ' + g.ev("()=>document.querySelector('#goal').textContent")); g.close('first ' + loc)
 def cards(b):

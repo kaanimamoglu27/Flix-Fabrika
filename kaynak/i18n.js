@@ -1,6 +1,8 @@
 // Flix Fabrika · language (Türkçe / English). The game is written in Turkish; in English mode every
 // visible text (DOM, toasts, panels and canvas text on 3D signs) is translated with this table.
-export const LANG = (() => { try { const s = localStorage.getItem('flix_fab_lang'); if (s) return s; } catch {} return (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en'; })();
+// FLIX i18n (../i18n): 6 languages; 'en' is the game's own English (needs a reload), fr/de/es/ar are the Turkish game + the translation table
+export const LANG = (() => { if (window.FlixI18n) return FlixI18n.lang === 'en' ? 'en' : 'tr'; try { const s = localStorage.getItem('flix_fab_lang'); if (s) return s; } catch {} return (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en'; })();
+if (window.FlixI18n) FlixI18n.register({ langs: ['tr', 'en'], set(l) { if (l !== LANG) { try { window.__flixSave && window.__flixSave(); } catch {} location.reload(); } } });
 export function setLang(l) { try { localStorage.setItem('flix_fab_lang', l); } catch {} location.reload(); }
 const EN = {
   'Oyuncak treni': 'Toy train', 'Mağazada tur atar · müşteri +%15': 'Loops around the store · customers +15%',
