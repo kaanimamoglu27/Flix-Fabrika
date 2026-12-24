@@ -1,0 +1,39 @@
+dil ar ['ar', 'ar', 'tr']
+ok ilk ar se
+   metin ar karne2 | وصل مصنع FLIX الخاص بي إلى المستوى 20. إلى أين يصل مصنعك؟
+ok ekranlar ar se
+dil ar ['ar', 'ar', 'tr']
+ok ilk ar max
+   metin ar karne2 | وصل مصنع FLIX الخاص بي إلى المستوى 20. إلى أين يصل مصنعك؟
+ok ekranlar ar max
+== err 0
+== tr 0
+== cut 0
+== miss 27
+   Flix ar
+   FLIX TOYS ar
+   presents ar
+   VIP · 2x ar
+   EN ar
+   FLIX ar
+   KICK · FLICK ar
+   FLIX RUSH ar
+   FLIX 3 2 1 ar
+   AR ar
+   App Store ar
+   KICK TEST ar
+   KICK IT ar
+   FLICK IT ar
+   F ar
+   مصنعي ar
+   مصنعي في ar
+   مصنعي في المستوى ar
+   مصنعي في المستوى 20. ar
+   20. إلى ar
+   20. إلى أين ar
+   20. إلى أين يصل ar
+   20. إلى أين يصل مصنعك؟ ar
+   مصنعي في المستوى 20. إلى ar
+   إلى أين ar
+   إلى أين يصل ar
+   إلى أين يصل مصنعك؟ ar

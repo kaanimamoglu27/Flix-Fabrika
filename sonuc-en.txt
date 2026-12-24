@@ -1,0 +1,16 @@
+dil en ['en', 'en', 'en']
+ok ilk en se
+   metin en karne2 | My FLIX factory reached level 20. How far will yours get?
+ok ekranlar en se
+dil en ['en', 'en', 'en']
+ok ilk en max
+   metin en karne2 | My FLIX factory reached level 20. How far will yours get?
+ok ekranlar en max
+dil pt ['en', 'en', 'en']
+ok ilk pt se
+dil pt ['en', 'en', 'en']
+ok ilk pt max
+== err 0
+== tr 0
+== cut 0
+== miss 0

@@ -1,0 +1,140 @@
+{
+ "tr": {
+  "es | • «LLENO» encima de ti significa que llegaste al límite. Compra «Capacidad de carga» en la oficina.": [
+   "13-nasil-se",
+   "13-nasil-max"
+  ],
+  "es | Delante del cajón de plumas junto al pavo hay un círculo en el suelo. Entra y las plumas se apilan en tu espalda.": [
+   "13-nasil-max"
+  ]
+ },
+ "cut": {},
+ "miss": {
+  "Flix": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "FLIX TOYS": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "presents": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "VIP · 2x": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "Bonus": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "EN": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "FLIX": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "KICK · FLICK": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "FLIX RUSH": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "FLIX 3 2 1": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "ES": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "App Store": [
+   "es",
+   "es",
+   "es",
+   "es"
+  ],
+  "KICK TEST": [
+   "es",
+   "es"
+  ],
+  "F": [
+   "es"
+  ],
+  "KICK IT": [
+   "es",
+   "es"
+  ],
+  "FLICK IT": [
+   "es",
+   "es"
+  ],
+  "Mi": [
+   "es",
+   "es"
+  ],
+  "Mi fábrica": [
+   "es",
+   "es"
+  ],
+  "Mi fábrica es": [
+   "es",
+   "es"
+  ],
+  "Mi fábrica es nivel": [
+   "es",
+   "es"
+  ],
+  "Mi fábrica es nivel 20.": [
+   "es",
+   "es"
+  ],
+  "Mi fábrica es nivel 20. ¿Y": [
+   "es",
+   "es"
+  ],
+  "Mi fábrica es nivel 20. ¿Y la": [
+   "es",
+   "es"
+  ],
+  "la tuya?": [
+   "es",
+   "es"
+  ]
+ },
+ "err": {},
+ "adim": [
+  "ok ilk es se",
+  "ok ekranlar es se",
+  "ok ilk es max",
+  "ok ekranlar es max"
+ ]
+}

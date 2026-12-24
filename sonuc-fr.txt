@@ -1,0 +1,39 @@
+dil fr ['fr', 'fr', 'tr']
+ok ilk fr se
+   metin fr karne2 | Mon usine FLIX est au niveau 20. Et la tienne ?
+ok ekranlar fr se
+dil fr ['fr', 'fr', 'tr']
+ok ilk fr max
+   metin fr karne2 | Mon usine FLIX est au niveau 20. Et la tienne ?
+ok ekranlar fr max
+== err 0
+== tr 0
+== cut 0
+== miss 27
+   Flix fr
+   FLIX TOYS fr
+   presents fr
+   VIP · 2x fr
+   Bonus fr
+   EN fr
+   FLIX fr
+   KICK · FLICK fr
+   FLIX RUSH fr
+   FLIX 3 2 1 fr
+   FR fr
+   App Store fr
+   KICK TEST fr
+   PATRON fr
+   KICK IT fr
+   FLICK IT fr
+   Mon fr
+   Mon usine fr
+   Mon usine est fr
+   Mon usine est au fr
+   Mon usine est au niveau fr
+   Mon usine est au niveau 20. fr
+   20. Et fr
+   20. Et la fr
+   20. Et la tienne fr
+   20. Et la tienne ? fr
+   F fr

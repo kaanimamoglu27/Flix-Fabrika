@@ -1,0 +1,38 @@
+dil es ['es', 'es', 'tr']
+ok ilk es se
+   metin es karne2 | Mi fábrica FLIX llegó al nivel 20. ¿Hasta dónde llega la tuya?
+ok ekranlar es se
+dil es ['es', 'es', 'tr']
+ok ilk es max
+   metin es karne2 | Mi fábrica FLIX llegó al nivel 20. ¿Hasta dónde llega la tuya?
+ok ekranlar es max
+== err 0
+== tr 2
+   es | • «LLENO» encima de ti significa que llegaste al límite. Compra «Capacidad de carga» en la oficina. ['13-nasil-se', '13-nasil-max']
+   es | Delante del cajón de plumas junto al pavo hay un círculo en el suelo. Entra y las plumas se apilan en tu espalda. ['13-nasil-max']
+== cut 0
+== miss 24
+   Flix es
+   FLIX TOYS es
+   presents es
+   VIP · 2x es
+   Bonus es
+   EN es
+   FLIX es
+   KICK · FLICK es
+   FLIX RUSH es
+   FLIX 3 2 1 es
+   ES es
+   App Store es
+   KICK TEST es
+   F es
+   KICK IT es
+   FLICK IT es
+   Mi es
+   Mi fábrica es
+   Mi fábrica es es
+   Mi fábrica es nivel es
+   Mi fábrica es nivel 20. es
+   Mi fábrica es nivel 20. ¿Y es
+   Mi fábrica es nivel 20. ¿Y la es
+   la tuya? es

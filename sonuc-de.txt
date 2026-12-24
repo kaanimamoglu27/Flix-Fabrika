@@ -1,0 +1,37 @@
+dil de ['de', 'de', 'tr']
+ok ilk de se
+   metin de karne2 | Meine FLIX-Fabrik ist auf Level 20. Wie weit kommt deine?
+ok ekranlar de se
+dil de ['de', 'de', 'tr']
+ok ilk de max
+   metin de karne2 | Meine FLIX-Fabrik ist auf Level 20. Wie weit kommt deine?
+ok ekranlar de max
+== err 0
+== tr 0
+== cut 0
+== miss 25
+   Flix de
+   FLIX TOYS de
+   presents de
+   VIP · 2x de
+   Bonus de
+   EN de
+   FLIX de
+   KICK · FLICK de
+   FLIX RUSH de
+   FLIX 3 2 1 de
+   DE de
+   App Store de
+   KICK TEST de
+   F de
+   KICK IT de
+   FLICK IT de
+   Meine de
+   Meine Fabrik de
+   Meine Fabrik ist de
+   Meine Fabrik ist Level de
+   Meine Fabrik ist Level 20. de
+   Meine Fabrik ist Level 20. Wie de
+   Wie weit de
+   Wie weit kommt de
+   Wie weit kommt deine? de
