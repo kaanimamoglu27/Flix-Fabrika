@@ -49,6 +49,6 @@ export async function drawKarne() {
   c.textAlign = 'left'; ls.forEach((l, i) => c.fillText(l, bx + 32, by + bh / 2 + px * 0.34 + (i - (ls.length - 1) / 2) * px * 1.08));
   c.save(); c.beginPath(); c.arc(880, 1148, 152, 0, 7); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(880, 1148, 142, 0, 7); c.clip(); c.drawImage(patronShot(320), 738, 1006, 284, 284); c.restore();
   // oyunun adı ve nereden indirildiği
-  c.fillStyle = YEL; c.font = F(74); (c.rawText || c.fillText).call(c, 'FLIX FABRİKA', 60, 1256) /* mağazadaki ad, çevrilmez */; c.fillStyle = '#fff'; fit(EN ? 'Free on the App Store and Google Play' : 'App Store ve Google Play’de ücretsiz', 31, 640, 700); c.fillText(EN ? 'Free on the App Store and Google Play' : 'App Store ve Google Play’de ücretsiz', 62, 1300);
+  c.fillStyle = YEL; c.font = F(74); (c.rawText || c.fillText).call(c, 'FLIX FABRİKA', 60, 1256) /* mağazadaki ad, çevrilmez */; c.fillStyle = '#fff'; fit(EN ? 'Play free · flixgamestudios.com' : 'Ücretsiz oyna · flixgamestudios.com', 31, 640, 700); c.fillText(EN ? 'Play free · flixgamestudios.com' : 'Ücretsiz oyna · flixgamestudios.com', 62, 1300);
   return cv;
 }
