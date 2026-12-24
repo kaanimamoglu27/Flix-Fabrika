@@ -8,7 +8,7 @@ import { hero, pose, leafGeo, ink } from './hero.js';
 import { SFX } from './sfx.js';
 import { T_, LANG as LNG } from './i18n.js';
 import { COLS, PADS, COS, PROD, BONUS, UPS, SUPS, STAFF, KICKN, spdPct, PROMO, ORDERS } from './config.js';
-import { boostOffer, initUI, openPanel, closePanel, panelOpen, toast, refreshHUD, maybeInter, offlinePopup, haptic } from './ui.js';
+import { boostOffer, initUI, openPanel, closePanel, panelOpen, toast, refreshHUD, maybeInter, reviewCount, offlinePopup, haptic } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
@@ -1107,7 +1107,7 @@ function actPad(p) {
   if (p.id === 'robot') buildRobotDock();
   if (p.id === 'robot2') buildGarage();
 }
-function unlock(p) { SV.unl.push(p.id); actPad(p); applyTiers(); SFX.milestone(); haptic(60); if (p.col) SV.gems += 5; toast(p.name + ' açıldı! ' + (p.fx || '') + (p.col ? ' · +5 💎' : '')); confetti(new THREE.Vector3(p.x, 0.5, p.z)); stepDecor(true); save(); refreshPads(); refreshHUD(); setTimeout(maybeInter, 1500); }
+function unlock(p) { SV.unl.push(p.id); reviewCount(); actPad(p); applyTiers(); SFX.milestone(); haptic(60); if (p.col) SV.gems += 5; toast(p.name + ' açıldı! ' + (p.fx || '') + (p.col ? ' · +5 💎' : '')); confetti(new THREE.Vector3(p.x, 0.5, p.z)); stepDecor(true); save(); refreshPads(); refreshHUD(); setTimeout(maybeInter, 1500); }
 
 // ---------------- staff ----------------
 export function spawnStaff() {
@@ -1187,7 +1187,7 @@ function newContract() { const own = CT_COLS.filter(c => c === 'dogal' || has(c)
   const n = Math.min(60, 6 + Math.floor(d * 1.5) + Math.floor(factoryLevel() / 3) * 2); const rw = Math.round(n * COLS[col].v * (3 + Math.min(4, d * 0.15)) * (1 + lv('pazar') * 0.15));
   SV.ct = { col, n, got: 0, rw, gem: Math.min(10, 2 + Math.floor(d / 4)) }; }
 function ctSold(o) { if (!SV.ct || !tutDone()) return; const t = o.userData.type; if (!['toy', 'plush', 'key'].includes(t) || o.userData.col !== SV.ct.col) return;
-  SV.ct.got++; if (SV.ct.got >= SV.ct.n) { const c = SV.ct; SV.money += c.rw; SV.gems += c.gem; SV.ctDone = (SV.ctDone || 0) + 1; bumpMoney(); SFX.milestone(); haptic(60); toast('Sipariş tamam! +₺' + fmt(c.rw) + ' · +' + c.gem + ' 💎'); confetti(P.o.position.clone().setY(1.5)); SV.ct = null; save(); } }
+  SV.ct.got++; if (SV.ct.got >= SV.ct.n) { const c = SV.ct; SV.money += c.rw; SV.gems += c.gem; SV.ctDone = (SV.ctDone || 0) + 1; reviewCount(); bumpMoney(); SFX.milestone(); haptic(60); toast('Sipariş tamam! +₺' + fmt(c.rw) + ' · +' + c.gem + ' 💎'); confetti(P.o.position.clone().setY(1.5)); SV.ct = null; save(); } }
 export const contract = () => SV.ct;
 let earnMin = 0;
 function payCash(v, pile = cashPile, from = new THREE.Vector3(4.0, 1.5, 14.2)) { v = Math.round(v); earnMin += v; const n = Math.max(1, Math.min(10, Math.round(v / 6))); for (let k = 0; k < n; k++) { if (pile.full()) { SV.money += v / n; continue; } const o = makeItem('cash'); o.userData.v = v / n; scene.add(o); const to = pile.slot(pile.n); pile.items.push(o); o.position.copy(from); fly(o, o.position, to, 0.35 + k * 0.05); } SV.made += 1; }

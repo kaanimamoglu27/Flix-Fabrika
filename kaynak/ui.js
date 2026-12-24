@@ -34,6 +34,9 @@ async function adInter() { if (SV.noads || SV.vip || adBusy) return false; adBus
 export function maybeInter() { if (!tutDone() || SV.noads || SV.vip || panelOpen() || adBusy || modalOpen() || document.body.classList.contains('menu')) return; const now = Date.now(); if (!SV.lastInter) { SV.lastInter = now; return; } if (now - SV.lastInter < AD.interEveryMin * 60000 || (window.FlixAds && !window.FlixAds.interstitialReady())) return; SV.lastInter = now; save();
   confirmBox(`<div class="big">☕</div><b>Kısa mola</b><br><small>DEVAM deyince kısa bir reklam çıkar, fabrika seni bekler.</small>`, 'DEVAM', adInter); $('#mX').style.display = 'none'; const b = $('#mOk'); b.disabled = true; setTimeout(() => { b.disabled = false; }, 1000); }
 const modalOpen = () => $('#modal').classList.contains('show');
+// değerlendirme penceresi (sadece uygulamada, flix-review.js): açılan alan ya da biten sipariş sayılır, oyundan ana menüye dönünce sorulur (açılışta değil)
+export function reviewCount() { if (window.FlixReview) window.FlixReview.roundFinished(); }
+function reviewMenu() { if (window.FlixReview) window.FlixReview.maybeAsk(() => document.body.classList.contains('menu') && !document.body.classList.contains('panel')); }
 function gemAdState() { const d = new Date().toDateString(); if (SV.ads.day !== d) { SV.ads.day = d; SV.ads.n = 0; } return { left: AD.gemAdsPerDay - SV.ads.n, wait: Math.max(0, SV.ads.last + AD.gemAdCooldownMin * 60000 - Date.now()) }; }
 const freeUpWait = () => Math.max(0, SV.freeUpLast + AD.freeUpCooldownMin * 60000 - Date.now());
 
@@ -156,7 +159,7 @@ async function onAct(a) {
   else if (k === 'bad') { const b = BONUS.find(q => q.id === x); const r = await adRewarded(); if (r === 'rewarded') { addBonus(x, b.min); SFX.milestone(); toast(b.name + ' · ' + b.min + ' dakika!'); } else if (r !== 'busy') toast('Reklam şu an yok, biraz sonra dene'); }
   else if (k === 'bgem') { const b = BONUS.find(q => q.id === x); if (SV.gems < b.gem) { toast('Elmas yetmiyor'); openPanel('shop'); return; } SV.gems -= b.gem; addBonus(x, b.min); SFX.milestone(); toast(b.name + ' · ' + b.min + ' dakika!'); }
   else if (k === 'endg') { if (NATIVE) return; confirmBox(ENDGAME ? '<b>Normal oyuna dönülsün mü?</b><br><small>Endgame kaydı saklanır.</small>' : '<b>Endgame test modu</b><br><small>Her şey açık, geliştirmeler orta seviyede, sakin tempo. Normal kaydın ayrı saklanır.</small>', ENDGAME ? 'Normal oyuna dön' : 'Endgame modunu aç', () => setEndgame(!ENDGAME)); return; }
-  else if (k === 'home') { closePanel(); showMenu(true); return; }
+  else if (k === 'home') { closePanel(); showMenu(true); reviewMenu(); return; }
   else if (k === 'restore') { try { const ids = await window.FlixNative.restore(); toast(ids.length ? 'Satın alımlar geri yüklendi' : 'Geri yüklenecek satın alım yok'); } catch { toast('Mağazaya ulaşılamadı'); } }
   refreshHUD(); if (cur) render();
 }
