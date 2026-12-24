@@ -14,20 +14,21 @@ def ok(c, t): res.append(bool(c)); print(('ok   ' if c else 'FAIL ') + t, flush=
 def save(n, **k):
     d = dict(v=3, t2=1, t3=1, t4=1, money=300, gems=40, unl=PADS[:n], tut=99, made=n * 23, up={}, staff={'tas': 0, 'kas': 0}, ctDone=n // 2, ads={'day': '', 'n': 0, 'last': 0}, cos={'skin': 'kraliyet', 'acc': 'sapka', 'floor': 'nane', 'wskin': 'karisik', 'wacc': 'kask', 'own': ['kraliyet', 'yok', 'sapka', 'nane', 'karisik', 'kask']}, paid={}, txn=[], bonus={}, ipm=n * 40, earn=n * n * 75, lastInter=0)
     d.update(k); return d
+LAST = [None]
 class G:
     def __init__(s, b, size=(844, 390), sv=None, native=None, lang='tr-TR', extra='', path=None, debug=True):
         s.ctx = b.new_context(viewport={'width': size[0], 'height': size[1]}, device_scale_factor=2, has_touch=True, is_mobile=True, locale=lang, accept_downloads=True); s.errs = []
         if native is not None: s.ctx.add_init_script('window.__opt=%s;' % json.dumps(native) + (HERE / 'mock.js').read_text())
         if sv is not None: s.ctx.add_init_script("if(!sessionStorage.__s){sessionStorage.__s=1;localStorage.setItem('flix_fabrika3',%s);}" % json.dumps(json.dumps(sv)))
         if extra: s.ctx.add_init_script(extra)
-        s.p = s.ctx.new_page(); s.p.set_default_timeout(60000); s.p.on('pageerror', lambda e: s.errs.append(str(e)))
+        s.p = LAST[0] = s.ctx.new_page(); s.p.set_default_timeout(60000); s.p.on('pageerror', lambda e: s.errs.append(str(e)))
         s.p.goto(BASE + (path or ('app/www/index.html' if native is not None else 'index.html')) + ('?debug' if debug else '')); s.p.wait_for_function("document.body.classList.contains('ready')"); s.w(3500)
     def w(s, ms): s.p.wait_for_timeout(ms)
     def ev(s, j): return s.p.evaluate(j)
     def shot(s, n): s.p.screenshot(path=str(OUT / (n + '.png')))
     def tap(s, sel):  # a real touch at the middle of the button (some buttons pulse, so Playwright's own tap would wait for ever)
         l = s.p.locator(sel).first; l.wait_for(state='visible'); s.ev("(()=>{const e=document.querySelector(%s),r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'center'})})()" % json.dumps(sel)); s.w(60); q = l.bounding_box(); s.p.touchscreen.tap(q['x'] + q['width'] / 2, q['y'] + q['height'] / 2)
-    def play(s): s.tap('#mmPlay'); s.w(900)
+    def play(s): s.tap('#mmPlay'); s.p.wait_for_function("!document.body.classList.contains('menu')"); s.w(900)
     def close(s, t): ok(not s.errs, t + ': no page errors %s' % s.errs[:2]); s.ctx.close()
 FIT = """(sel)=>{const r=document.querySelector(sel).getBoundingClientRect(),bad=[];if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push('outside '+[r.left,r.top,r.right,r.bottom].map(Math.round));
  document.querySelectorAll(sel+' button').forEach(e=>{if(!e.offsetParent)return;const q=e.getBoundingClientRect();if(q.bottom>innerHeight+1||q.right>innerWidth+1||q.left<-1||q.top<-1)bad.push('button outside: '+e.textContent);if(e.scrollWidth>e.clientWidth+2)bad.push('cut: '+e.textContent);});return bad;}"""
@@ -41,7 +42,7 @@ def first(b):
 def cards(b):
     for n, lang, size, tag in [(7, 'tr-TR', (568, 320), 'kucuk'), (19, 'tr-TR', (844, 390), 'orta'), (19, 'en-US', (568, 320), 'kucuk-en'), (len(PADS), 'en-US', (932, 430), 'buyuk-en'), (len(PADS), 'tr-TR', (932, 430), 'buyuk'), (19, 'tr-TR', (390, 844), 'dik')]:
         up = {'spd': 4, 'cap': 6, 'kar': 6, 'cek': 3} if n > 15 else {}; g = G(b, size, save(n, up=up, staff={'tas': min(6, n // 5), 'kas': 0}), lang=lang); g.play(); g.w(1500); g.shot('oyun-' + tag)
-        g.tap('#menuB'); g.w(600); g.shot('ayarlar-' + tag); g.tap('[data-a=karne]'); g.p.wait_for_selector('#krnP canvas'); g.w(1100); g.shot('karne-' + tag); card(g, 'kart-' + tag); bad = g.ev("sel=>(%s)(sel)" % FIT, ) if False else g.p.evaluate(FIT, '#mCard'); ok(not bad, 'karne fits %s %s' % (size, bad))
+        g.tap('#menuB'); g.p.wait_for_function("document.querySelector('#sheet').classList.contains('show')"); g.w(700); g.shot('ayarlar-' + tag); g.tap('[data-a=karne]'); g.p.wait_for_selector('#krnP canvas'); g.w(1100); g.shot('karne-' + tag); card(g, 'kart-' + tag); bad = g.ev("sel=>(%s)(sel)" % FIT, ) if False else g.p.evaluate(FIT, '#mCard'); ok(not bad, 'karne fits %s %s' % (size, bad))
         with g.p.expect_download() as d: g.tap('#mAlt')
         ok(d.value.suggested_filename == 'flix-fabrika.png', 'web: picture downloaded'); g.w(300); ok(g.ev("()=>document.querySelector('#modal').classList.contains('show')"), 'card stays open after sharing'); g.tap('#mOk'); g.w(700); ok(not g.ev("()=>document.querySelector('#modal').classList.contains('show')"), 'DEVAM closes it'); g.shot('oyun-sonra-' + tag); g.close(tag)
     g = G(b, (844, 390), save(12, earn=None)); s = g.ev("()=>{}")
@@ -54,9 +55,9 @@ def milestone(b):
 def ads(b):
     # overdue interstitial: closing a panel may only bring the break card; the ad needs DEVAM; double tap never lands on the ad
     for mode in ('bekle', 'cift', 'surekli'):
-        g = G(b, (844, 390), save(19, lastInter=1), native={'prices': {}}); g.play(); g.tap('#menuB'); g.w(500); g.tap('#shX'); g.p.wait_for_function("document.querySelector('#modal').classList.contains('show')"); 
+        g = G(b, (844, 390), save(19, lastInter=1), native={'prices': {}}); g.play(); g.tap('#menuB'); g.p.wait_for_function("document.querySelector('#sheet').classList.contains('show')"); g.w(600); g.tap('#shX'); g.p.wait_for_function("document.querySelector('#modal').classList.contains('show')"); 
         if mode == 'bekle': g.shot('kisa-mola')
-        ok(g.ev("()=>document.querySelector('#mOk').disabled"), 'break card: DEVAM locked for the first second'); q = g.p.locator('#mOk').bounding_box(); x, y = q['x'] + q['width'] / 2, q['y'] + q['height'] / 2
+        g.ev("()=>{__still=true}"); ok(g.ev("()=>document.querySelector('#mOk').disabled"), 'break card: DEVAM locked for the first second'); q = g.p.locator('#mOk').bounding_box(); x, y = q['x'] + q['width'] / 2, q['y'] + q['height'] / 2
         g.p.touchscreen.tap(x, y); g.w(200); ok(g.ev("()=>document.querySelector('#modal').classList.contains('show')"), 'a tap during the lock does nothing')
         if mode == 'bekle': g.w(6000); ok(not g.ev("()=>__log.some(x=>x[0]==='ad')"), 'waiting on the card: no ad by itself'); g.close('ads bekle'); continue
         g.w(1300); n = 2 if mode == 'cift' else 45
@@ -68,18 +69,21 @@ def ads(b):
 def native(b):
     PR = {'fab_gems_100': ['₺29,99', 29990000], 'fab_gems_300': ['₺79,99', 79990000], 'fab_gems_800': ['₺179,99', 179990000], 'fab_gems_2000': ['₺399,99', 399990000], 'fab_starter': ['₺49,99', 49990000], 'fab_noads': ['₺89,99', 89990000], 'fab_vip': ['₺149,99', 149990000]}
     for share, want in (('ok', 'Arkadaşına meydan oku'), ('cancel', 'Arkadaşına meydan oku'), ('fail', 'Gönderilemedi, tekrar dene')):
-        g = G(b, (844, 390), save(19), native={'prices': PR, 'share': share}); g.play(); g.tap('#menuB'); g.w(500); g.tap('[data-a=karne]'); g.p.wait_for_selector('#krnP canvas'); g.w(1000); g.tap('#mAlt'); g.w(1500); s = g.ev("()=>[__file&&[__file.path,__file.directory,__file.data.slice(0,8)],__sent[0]]"); print(s)
+        g = G(b, (844, 390), save(19), native={'prices': PR, 'share': share}); g.play(); g.tap('#menuB'); g.p.wait_for_function("document.querySelector('#sheet').classList.contains('show')"); g.w(600); g.tap('[data-a=karne]'); g.p.wait_for_selector('#krnP canvas'); g.w(1000); g.tap('#mAlt'); g.p.wait_for_function('__sent.length'); g.w(500); s = g.ev("()=>[__file&&[__file.path,__file.directory,__file.data.slice(0,8)],__sent[0]]"); print(s)
         ok(s[0] and s[0][0] == 'flix-fabrika.png' and s[0][1] == 'CACHE' and s[0][2] == 'iVBORw0K' and s[1]['files'] == ['file:///cache/flix-fabrika.png'] and 'indir/fabrika/' in s[1]['text'], 'native share sheet gets the picture and text (%s)' % share); ok(g.ev("()=>document.querySelector('#mAlt').textContent") == want, share + ' -> ' + want); g.shot('paylas-' + share); g.close('share ' + share)
     for lang in ('tr-TR', 'en-US'):
         for size, tag in (((568, 320), 'kucuk'), ((932, 430), 'buyuk')):
             g = G(b, size, save(19), native={'prices': PR}, lang=lang); g.play(); g.tap('#shopB'); g.w(700); g.shot('magaza-%s-%s' % (tag, lang[:2])); ok(g.ev("()=>document.querySelectorAll('[data-a^=\"iap:\"]').length") == 7, 'shop lists 7 products'); t = g.ev("()=>document.querySelector('#shBody').innerText"); ok(t.count('EN UYGUN') + t.count('BEST VALUE') == 1 and 'POP' not in t, 'one true best-value label'); ok('₺399,99' in t, 'store price shown'); ok('geri yükle' in t or 'Restore' in t, 'restore button'); g.ev("()=>{document.querySelector('#shBody').scrollTop=9999}"); g.w(300); g.shot('magaza-alt-%s-%s' % (tag, lang[:2])); g.close('shop')
         g = G(b, (568, 320), save(19), native={'prices': {}, 'platform': 'android'}, lang=lang); g.play(); g.w(9000); g.tap('#shopB'); g.w(700); g.shot('magaza-urun-yok-' + lang[:2]); t = g.ev("()=>document.querySelector('#shBody').innerText"); print(t); ok(g.ev("()=>document.querySelectorAll('[data-a^=\"iap:\"]').length") == 0 and ('açık değil' in t or 'not open' in t), 'no products: explained, nothing sellable'); g.close('no products')
-    g = G(b, (844, 390), save(19), native={'prices': PR}, extra="localStorage.setItem('flix_review_v1',JSON.stringify({rounds:9,days:3,day:'x',sessions:4,asks:[],ver:'',wait:0}));"); g.w(3000); ok(not g.ev("()=>__log.some(x=>x[0]==='review')"), 'no rating window on launch'); g.play(); g.tap('#menuB'); g.w(500); g.tap('[data-a=home]'); g.w(3500); ok(g.ev("()=>__log.filter(x=>x[0]==='review').length") == 1, 'rating window once, back in the main menu'); g.close('review')
+    g = G(b, (844, 390), save(19), native={'prices': PR}, extra="localStorage.setItem('flix_review_v1',JSON.stringify({rounds:9,days:3,day:'x',sessions:4,asks:[],ver:'',wait:0}));"); g.w(3000); ok(not g.ev("()=>__log.some(x=>x[0]==='review')"), 'no rating window on launch'); g.play(); g.tap('#menuB'); g.p.wait_for_function("document.querySelector('#sheet').classList.contains('show')"); g.w(600); g.tap('[data-a=home]'); g.w(3500); ok(g.ev("()=>__log.filter(x=>x[0]==='review').length") == 1, 'rating window once, back in the main menu'); g.close('review')
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     for t in (first, cards, milestone, ads, native):
         if len(sys.argv) > 3 and t.__name__ not in sys.argv[3:]: continue
         try: t(b)
-        except Exception as e: ok(False, t.__name__ + ' crashed: ' + str(e)[:600])
+        except Exception as e:
+            try: LAST[0].screenshot(path=str(OUT / ('cokme-' + t.__name__ + '.png'))); print(LAST[0].evaluate('()=>[document.body.className,window.__log]'))
+            except Exception as x: print(x)
+            ok(False, t.__name__ + ' crashed: ' + str(e)[:600])
     b.close()
 print('%d/%d passed' % (sum(res), len(res))); (OUT / 'ozet.txt').write_text('%d/%d passed' % (sum(res), len(res)))
