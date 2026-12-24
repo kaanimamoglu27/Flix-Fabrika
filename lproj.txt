@@ -1,0 +1,37 @@
+/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/App.app/ar.lproj
+{
+  "CFBundleDisplayName" => "Flix Fabrika"
+  "NSPhotoLibraryAddUsageDescription" => "يُستخدم هذا لحفظ بطاقتك في صورك."
+  "NSUserTrackingUsageDescription" => "يُستخدم هذا لعرض إعلانات أكثر ملاءمة لك. إذا رفضت، تعمل اللعبة بالطريقة نفسها تمامًا."
+}
+/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/App.app/Base.lproj
+/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/App.app/de.lproj
+{
+  "CFBundleDisplayName" => "Flix Fabrika"
+  "NSPhotoLibraryAddUsageDescription" => "Damit wird deine Karte in deinen Fotos gespeichert."
+  "NSUserTrackingUsageDescription" => "Damit wird dir passendere Werbung angezeigt. Wenn du ablehnst, funktioniert das Spiel genau gleich."
+}
+/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/App.app/en.lproj
+{
+  "CFBundleDisplayName" => "Flix Fabrika"
+  "NSPhotoLibraryAddUsageDescription" => "This is used to save your card to your photos."
+  "NSUserTrackingUsageDescription" => "This is used to show you more relevant ads. If you say no, the game works exactly the same."
+}
+/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/App.app/es.lproj
+{
+  "CFBundleDisplayName" => "Flix Fabrika"
+  "NSPhotoLibraryAddUsageDescription" => "Se usa para guardar tu tarjeta en tus fotos."
+  "NSUserTrackingUsageDescription" => "Se usa para mostrarte anuncios más relevantes. Si dices que no, el juego funciona exactamente igual."
+}
+/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/App.app/fr.lproj
+{
+  "CFBundleDisplayName" => "Flix Fabrika"
+  "NSPhotoLibraryAddUsageDescription" => "Cela sert à enregistrer votre carte dans vos photos."
+  "NSUserTrackingUsageDescription" => "Cela sert à vous montrer des publicités plus pertinentes. Si vous refusez, le jeu fonctionne exactement de la même façon."
+}
+/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/App.app/tr.lproj
+{
+  "CFBundleDisplayName" => "Flix Fabrika"
+  "NSPhotoLibraryAddUsageDescription" => "Paylaşım kartını fotoğraflarına kaydetmek için kullanılır."
+  "NSUserTrackingUsageDescription" => "Reklamları sana daha uygun göstermek için kullanılır. Hayır dersen oyun aynı şekilde çalışır."
+}
