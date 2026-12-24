@@ -30,7 +30,7 @@ class G:
         l = s.p.locator(sel).first; l.wait_for(state='visible'); s.ev("(()=>{const e=document.querySelector(%s),r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'center'})})()" % json.dumps(sel)); q = l.bounding_box()
         for _ in range(30):  # panels slide in: wait until the middle stands still
             s.w(200); o, q = q, l.bounding_box()
-            if abs(o['x'] + o['width'] / 2 - q['x'] - q['width'] / 2) + abs(o['y'] + o['height'] / 2 - q['y'] - q['height'] / 2) < 2: break
+            if abs(o['x'] + o['width'] / 2 - q['x'] - q['width'] / 2) + abs(o['y'] + o['height'] / 2 - q['y'] - q['height'] / 2) < 2 and 0 < q['x'] + q['width'] / 2 < s.p.viewport_size['width'] and 0 < q['y'] + q['height'] / 2 < s.p.viewport_size['height']: break
         s.p.touchscreen.tap(q['x'] + q['width'] / 2, q['y'] + q['height'] / 2)
     def play(s): s.tap('#mmPlay'); s.p.wait_for_function("!document.body.classList.contains('menu')"); s.w(900)
     def close(s, t): ok(not s.errs, t + ': no page errors %s' % s.errs[:2]); s.ctx.close()
@@ -66,12 +66,12 @@ def ads(b):
         if mode == 'bekle': g.w(6000); ok(not g.ev("()=>__log.some(x=>x[0]==='ad')"), 'waiting on the card: no ad by itself'); g.close('ads bekle'); continue
         g.w(1300)
         if mode == 'cift':
-            for _ in range(2): g.p.touchscreen.tap(x, y); g.w(60)
+            g.p.touchscreen.tap(5, 5); g.w(800); g.p.touchscreen.tap(x, y); g.p.touchscreen.tap(x, y)
         else: g.ev("()=>{window.__mash=(x,y,ms)=>new Promise(r=>{const t0=performance.now(),i=setInterval(()=>{const e=document.elementFromPoint(x,y)||document.body;if(e.tagName!=='CANVAS'&&e.id!=='touch')for(const [C,k] of [[PointerEvent,'pointerdown'],[PointerEvent,'pointerup'],[MouseEvent,'click']])e.dispatchEvent(new C(k,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7}));if(performance.now()-t0>ms){clearInterval(i);r()}},90)})}"); g.ev('()=>__mash(%d,%d,4500)' % (x, y))
         if mode == 'cift':
             g.w(300); g.shot('reklam-perdesi'); g.w(3500); L = g.ev("()=>__log"); ok(any(k == 'ad' for k, *_ in L), 'DEVAM then opens the ad'); 
         else: g.w(1500); L = g.ev("()=>__log"); print(L); ok(not any(k == 'ad' for k, *_ in L), 'tapping without a pause: the ad is skipped')
-        print(L, g.ev('()=>__ev.slice(-14)')); ok(g.ev("()=>__adTaps") == 0, mode + ': no tap landed on the ad'); g.close('ads ' + mode)
+        print(L, g.ev('()=>__ev.filter(e=>e[0]==="pointerdown").slice(-3)')); ok(g.ev("()=>__adTaps") == 0, mode + ': no tap landed on the ad'); g.close('ads ' + mode)
 def native(b):
     PR = {'fab_gems_100': ['₺29,99', 29990000], 'fab_gems_300': ['₺79,99', 79990000], 'fab_gems_800': ['₺179,99', 179990000], 'fab_gems_2000': ['₺399,99', 399990000], 'fab_starter': ['₺49,99', 49990000], 'fab_noads': ['₺89,99', 89990000], 'fab_vip': ['₺149,99', 149990000]}
     for share, want in (('ok', 'Arkadaşına meydan oku'), ('cancel', 'Arkadaşına meydan oku'), ('fail', 'Gönderilemedi, tekrar dene')):
