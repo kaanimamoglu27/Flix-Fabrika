@@ -1447,7 +1447,8 @@ let pShot = null, pKey = '';
 export function patronShot(size) { const key = SV.cos.skin + '|' + SV.cos.acc + '|' + size; if (pShot && pKey === key) return pShot; // patronun vesikalığı: giydiği kostüm ve aksesuarla
   const sc = new THREE.Scene(); sc.environment = scene.environment; sc.environmentIntensity = 0.5; sc.background = new THREE.Color(0xffc20e); const l = new THREE.DirectionalLight(0xffffff, 2.4); l.position.set(-3, 6, 6); sc.add(l, new THREE.HemisphereLight(0xffffff, 0xcc8844, 1.2));
   const h = makeHero(SV.cos.skin, SV.cos.acc, 1); pose(h, { kickL: 0, kickR: 0, kneeL: 0.1, kneeR: 0.1, armL: [0.2, 0.3, -0.5], armR: [-2.7, 0.3, -0.3] }); h.g.rotation.y = -0.35; sc.add(h.g); sc.updateMatrixWorld(true);
-  const hp = h.head.getWorldPosition(new THREE.Vector3()), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60); cam.position.set(hp.x, hp.y + 0.1, hp.z + 6.6); cam.lookAt(hp.x, hp.y - 0.35, hp.z);
+  const hp = h.head.getWorldPosition(new THREE.Vector3()), top = Math.min(hp.y + 2.1, new THREE.Box3().setFromObject(h.g).max.y), low = hp.y - 0.95, mid = (top + low) / 2; // şapkanın tepesinden bele kadar
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60); cam.position.set(hp.x, mid + 0.15, hp.z + (top - low) * 1.12 / 2 / Math.tan(Math.PI / 12)); cam.lookAt(hp.x, mid, hp.z);
   pShot = snap(sc, cam, size, size); pKey = key; renderer.render(scene, camera); return pShot; }
 export function setPaused(p) { paused = p; last = performance.now(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); SFX.suspend(true); } else { SFX.suspend(false); last = performance.now(); offlinePopup(); } });
