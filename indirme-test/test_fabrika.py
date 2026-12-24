@@ -67,11 +67,11 @@ def ads(b):
         g.w(1300)
         if mode == 'cift':
             for _ in range(2): g.p.touchscreen.tap(x, y); g.w(60)
-        else: g.ev("()=>{window.__mash=(x,y,ms)=>new Promise(r=>{const t0=performance.now(),i=setInterval(()=>{const e=document.elementFromPoint(x,y)||document.body;for(const [C,k] of [[PointerEvent,'pointerdown'],[PointerEvent,'pointerup'],[MouseEvent,'click']])e.dispatchEvent(new C(k,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7}));if(performance.now()-t0>ms){clearInterval(i);r()}},90)})}"); g.ev('()=>__mash(%d,%d,4500)' % (x, y))
+        else: g.ev("()=>{window.__mash=(x,y,ms)=>new Promise(r=>{const t0=performance.now(),i=setInterval(()=>{const e=document.elementFromPoint(x,y)||document.body;if(e.tagName!=='CANVAS'&&e.id!=='touch')for(const [C,k] of [[PointerEvent,'pointerdown'],[PointerEvent,'pointerup'],[MouseEvent,'click']])e.dispatchEvent(new C(k,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7}));if(performance.now()-t0>ms){clearInterval(i);r()}},90)})}"); g.ev('()=>__mash(%d,%d,4500)' % (x, y))
         if mode == 'cift':
             g.w(300); g.shot('reklam-perdesi'); g.w(3500); L = g.ev("()=>__log"); ok(any(k == 'ad' for k, *_ in L), 'DEVAM then opens the ad'); 
         else: g.w(1500); L = g.ev("()=>__log"); print(L); ok(not any(k == 'ad' for k, *_ in L), 'tapping without a pause: the ad is skipped')
-        ok(g.ev("()=>__adTaps") == 0, mode + ': no tap landed on the ad'); g.close('ads ' + mode)
+        print(L, g.ev('()=>__ev.slice(-14)')); ok(g.ev("()=>__adTaps") == 0, mode + ': no tap landed on the ad'); g.close('ads ' + mode)
 def native(b):
     PR = {'fab_gems_100': ['₺29,99', 29990000], 'fab_gems_300': ['₺79,99', 79990000], 'fab_gems_800': ['₺179,99', 179990000], 'fab_gems_2000': ['₺399,99', 399990000], 'fab_starter': ['₺49,99', 49990000], 'fab_noads': ['₺89,99', 89990000], 'fab_vip': ['₺149,99', 149990000]}
     for share, want in (('ok', 'Arkadaşına meydan oku'), ('cancel', 'Arkadaşına meydan oku'), ('fail', 'Gönderilemedi, tekrar dene')):
@@ -88,7 +88,7 @@ with sync_playwright() as pw:
         if len(sys.argv) > 3 and t.__name__ not in sys.argv[3:]: continue
         try: t(b)
         except Exception as e:
-            try: LAST[0].screenshot(path=str(OUT / ('cokme-' + t.__name__ + '.png'))); print(LAST[0].evaluate('()=>[document.body.className,window.__log]'))
+            try: LAST[0].screenshot(path=str(OUT / ('cokme-' + t.__name__ + '.png'))); print(LAST[0].evaluate('()=>[document.body.className,window.__log,(window.__ev||[]).slice(-25),(()=>{const e=document.querySelector("#shX").getBoundingClientRect(),q=document.elementFromPoint(e.left+9,e.top+9);return [e.left,e.top,q&&(q.id||q.outerHTML.slice(0,80))]})()]'))
             except Exception as x: print(x)
             ok(False, t.__name__ + ' crashed: ' + str(e)[:600])
     b.close()
