@@ -87,7 +87,7 @@ const KEYS = Object.keys(EN).filter(k => EN[k] !== k).sort((a, b) => b.length - 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const RX = new RegExp('(?<![\\p{L}])(' + KEYS.map(esc).join('|') + ')(?![\\p{L}])', 'gu');
 const UP = {}; for (const k of Object.keys(EN)) { const u = k.toLocaleUpperCase('tr'); if (u !== k && EN[u] === undefined) UP[u] = EN[k].toUpperCase(); }
-try { localStorage.setItem('flixLegalLang', LANG); } catch {}
+try { localStorage.setItem('flixLegalLang', (window.FlixI18n ? FlixI18n.lang : LANG) === 'tr' ? 'tr' : 'en'); } catch {}
 const cache = new Map(); try { if (location.search.includes('miss')) { window.__i18nMiss = new Set(); setTimeout(() => { window.__T_ = T_; }); } } catch {}
 export function T_(s) { if (LANG === 'tr' || s == null) return s; s = String(s); const hit = cache.get(s); if (hit !== undefined) return hit;
   const t = s.trim(); let out = EN[t] !== undefined ? s.replace(t, EN[t]) : UP[t] !== undefined ? s.replace(t, UP[t]) : s.replace(RX, (m) => EN[m]); out = out.replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'); if (cache.size < 4000) cache.set(s, out); if (window.__i18nMiss && /[çğıöşüÇĞİÖŞÜâ]|(?<![\p{L}])(ve|sn|dk|bir|için|ile|Senin|kâr|hız|Sv|yok|Bin)(?![\p{L}])/u.test(out)) window.__i18nMiss.add(out); return out; }
