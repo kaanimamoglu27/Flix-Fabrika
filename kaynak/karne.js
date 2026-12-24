@@ -4,7 +4,7 @@ import { LANG } from './i18n.js';
 import { PADS } from './config.js';
 import { SV, fmt, factoryLevel, patronTier, factoryShot, patronShot } from './game.js';
 
-const EN = LANG === 'en';
+const EN = LANG === 'en', tr6 = (s) => (window.FlixI18n ? FlixI18n.t(s) : s); // cümle, satırlara bölünmeden önce çevrilir
 const TIER = { 'Çırak': 'APPRENTICE', 'Usta': 'MASTER', 'Şef': 'CHIEF', 'Patron': 'BOSS', 'Efsane': 'LEGEND' };
 const W = 1080, H = 1350, NAVY = '#0b2a5e', RED = '#e22511', YEL = '#ffc20e', CREAM = '#fff7e8', LINE = '#ecdcc0';
 export const karneText = () => EN ? `My FLIX factory reached level ${factoryLevel()}. How far will yours get?` : `FLIX fabrikam Sv ${factoryLevel()} oldu. Seninki kaça çıkar?`;
@@ -45,7 +45,7 @@ export async function drawKarne() {
   c.beginPath(); c.arc(0, 0, 118, 0, 7); c.lineWidth = 6; c.strokeStyle = '#3b2508'; c.stroke(); c.fillStyle = '#3b2508'; c.textAlign = 'center'; c.font = F(34); c.fillText(EN ? 'LEVEL' : 'SEVİYE', 0, -56); fit(lv, 138, 200); c.fillStyle = RED; c.fillText(lv, -4, 48); c.fillStyle = '#3b2508'; fit(EN ? TIER[tn] || tn : tn.toLocaleUpperCase('tr-TR'), 36, 160); c.fillText(EN ? TIER[tn] || tn : tn.toLocaleUpperCase('tr-TR'), 0, 88); c.restore();
   // patron ve meydan okuma balonu
   const bx = 60, by = 1010, bw = 640, bh = 176; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(bx + bw - 60, by + 60); c.lineTo(bx + bw + 62, by + 104); c.lineTo(bx + bw - 60, by + 132); c.fill(); rr(bx, by, bw, bh, 34); c.fill();
-  c.fillStyle = NAVY; const dare = EN ? `My factory is level ${lv}. How far will yours get?` : `Benim fabrikam Sv ${lv}. Seninki kaça çıkar?`; let px = 62; c.font = F(px); let ls = lines(dare, bw - 60); while (ls.length > 2 && px > 34) { c.font = F(px -= 2); ls = lines(dare, bw - 60); }
+  c.fillStyle = NAVY; const dare = EN ? `My factory is level ${lv}. How far will yours get?` : tr6(`Benim fabrikam Sv ${lv}. Seninki kaça çıkar?`); let px = 62; c.font = F(px); let ls = lines(dare, bw - 60); while (ls.length > 2 && px > 34) { c.font = F(px -= 2); ls = lines(dare, bw - 60); }
   c.textAlign = 'left'; ls.forEach((l, i) => c.fillText(l, bx + 32, by + bh / 2 + px * 0.34 + (i - (ls.length - 1) / 2) * px * 1.08));
   c.save(); c.beginPath(); c.arc(880, 1148, 152, 0, 7); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(880, 1148, 142, 0, 7); c.clip(); c.drawImage(patronShot(320), 738, 1006, 284, 284); c.restore();
   // oyunun adı ve nereden indirildiği
