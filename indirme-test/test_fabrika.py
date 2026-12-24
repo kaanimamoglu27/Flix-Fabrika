@@ -27,7 +27,11 @@ class G:
     def ev(s, j): return s.p.evaluate(j)
     def shot(s, n): s.p.screenshot(path=str(OUT / (n + '.png')))
     def tap(s, sel):  # a real touch at the middle of the button (some buttons pulse, so Playwright's own tap would wait for ever)
-        l = s.p.locator(sel).first; l.wait_for(state='visible'); s.ev("(()=>{const e=document.querySelector(%s),r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'center'})})()" % json.dumps(sel)); s.w(60); q = l.bounding_box(); s.p.touchscreen.tap(q['x'] + q['width'] / 2, q['y'] + q['height'] / 2)
+        l = s.p.locator(sel).first; l.wait_for(state='visible'); s.ev("(()=>{const e=document.querySelector(%s),r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'center'})})()" % json.dumps(sel)); q = l.bounding_box()
+        for _ in range(30):  # panels slide in: wait until the middle stands still
+            s.w(200); o, q = q, l.bounding_box()
+            if abs(o['x'] + o['width'] / 2 - q['x'] - q['width'] / 2) + abs(o['y'] + o['height'] / 2 - q['y'] - q['height'] / 2) < 2: break
+        s.p.touchscreen.tap(q['x'] + q['width'] / 2, q['y'] + q['height'] / 2)
     def play(s): s.tap('#mmPlay'); s.p.wait_for_function("!document.body.classList.contains('menu')"); s.w(900)
     def close(s, t): ok(not s.errs, t + ': no page errors %s' % s.errs[:2]); s.ctx.close()
 FIT = """(sel)=>{const r=document.querySelector(sel).getBoundingClientRect(),bad=[];if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push('outside '+[r.left,r.top,r.right,r.bottom].map(Math.round));
