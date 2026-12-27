@@ -1,0 +1,277 @@
+{
+ "tr": {},
+ "cut": {
+  "ar | genis 6: ⭐ خطواتك الأولى 0/3": [
+   "01-ilk-se",
+   "02-adimlar-se",
+   "01-ilk-max",
+   "02-adimlar-max"
+  ],
+  "ar | genis 6: ⭐ خطواتك الأولى 3/3": [
+   "04-uc-adim-se",
+   "04-uc-adim-max"
+  ],
+  "ar | genis 6: ❄️ مهرجان الثلج حتى 15 فبراير": [
+   "05-gunun-hediyesi-se",
+   "06-donem-se",
+   "07-donem-pencere-se",
+   "05-gunun-hediyesi-max",
+   "06-donem-max",
+   "07-donem-pencere-max"
+  ],
+  "ar | genis 6: 🌸 مهرجان الزهور حتى 10 مايو": [
+   "12-eski-oyuncu-se",
+   "12-eski-oyuncu-max"
+  ],
+  "ar | genis 6: 🫧 مهرجان البحر حتى 10 أغسطس": [
+   "13-yaz-se",
+   "13-yaz-max"
+  ],
+  "ar | genis 6: 🏮 مهرجان الفوانيس حتى 5 نوفمبر": [
+   "13-sonbahar-se",
+   "13-sonbahar-max"
+  ]
+ },
+ "miss": {
+  "Flix": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "FLIX TOYS": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "presents": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "VIP · 2x": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "EN": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "FLIX": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "KICK · FLICK": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "FLIX RUSH": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "FLIX 3 2 1": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "AR": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "App Store": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "KICK TEST": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "KICK IT": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "FLICK IT": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "F": [
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar",
+   "ar"
+  ],
+  "مصنعي": [
+   "ar"
+  ],
+  "مصنعي في": [
+   "ar"
+  ],
+  "مصنعي في المستوى": [
+   "ar"
+  ],
+  "مصنعي في المستوى 20.": [
+   "ar"
+  ],
+  "20. إلى": [
+   "ar"
+  ],
+  "20. إلى أين": [
+   "ar"
+  ],
+  "20. إلى أين يصل": [
+   "ar"
+  ],
+  "20. إلى أين يصل مصنعك؟": [
+   "ar"
+  ],
+  "مصنعي في المستوى 20. إلى": [
+   "ar"
+  ],
+  "إلى أين": [
+   "ar"
+  ],
+  "إلى أين يصل": [
+   "ar"
+  ],
+  "إلى أين يصل مصنعك؟": [
+   "ar"
+  ],
+  "مهرجان": [
+   "ar"
+  ],
+  "الثلج": [
+   "ar"
+  ]
+ },
+ "err": {},
+ "adim": [
+  "ok yeni ar se",
+  "ok donen ar se",
+  "ok eski ar se",
+  "ok donemler ar se",
+  "ok kart ar se",
+  "ok yeni ar max",
+  "ok donen ar max",
+  "ok eski ar max",
+  "ok donemler ar max",
+  "ok kart ar max"
+ ]
+}

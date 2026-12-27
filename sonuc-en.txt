@@ -1,0 +1,67 @@
+ok yeni en se
+ok donen en se
+ok eski en se
+ok donemler en se
+ok kart en se
+ok yeni en max
+ok donen en max
+ok eski en max
+ok donemler en max
+   metin en donem | My FLIX factory reached level 20. How far will yours get?
+ok kart en max
+ok yeni fr se
+ok donen fr se
+ok eski fr se
+ok donemler fr se
+ok kart fr se
+ok yeni fr max
+ok donen fr max
+ok eski fr max
+ok donemler fr max
+   metin fr donem | Mon usine FLIX est au niveau 20. Et la tienne ?
+ok kart fr max
+== err 0
+== tr 0
+== cut 12
+   en | genis 6: ⭐ Your first steps 0/3 ['01-ilk-se', '02-adimlar-se', '01-ilk-max', '02-adimlar-max']
+   en | genis 6: ⭐ Your first steps 3/3 ['04-uc-adim-se', '04-uc-adim-max']
+   en | genis 6: ❄️ Snow days until February 15 ['05-gunun-hediyesi-se', '06-donem-se', '07-donem-pencere-se', '05-gunun-hediyesi-max', '06-donem-max', '07-donem-pencere-max']
+   en | genis 6: 🌸 Blossom days until May 10 ['12-eski-oyuncu-se', '12-eski-oyuncu-max']
+   en | genis 6: 🫧 Sea days until August 10 ['13-yaz-se', '13-yaz-max']
+   en | genis 6: 🏮 Lantern days until November 5 ['13-sonbahar-se', '13-sonbahar-max']
+   fr | genis 6: ⭐ Tes premiers pas 0/3 ['01-ilk-se', '02-adimlar-se', '01-ilk-max', '02-adimlar-max']
+   fr | genis 6: ⭐ Tes premiers pas 3/3 ['04-uc-adim-se', '04-uc-adim-max']
+   fr | genis 6: ❄️ Fête de la neige jusqu'au 15 février ['05-gunun-hediyesi-se', '06-donem-se', '07-donem-pencere-se', '05-gunun-hediyesi-max', '06-donem-max', '07-donem-pencere-max']
+   fr | genis 6: 🌸 Fête des fleurs jusqu'au 10 mai ['12-eski-oyuncu-se', '12-eski-oyuncu-max']
+   fr | genis 6: 🫧 Fête de la mer jusqu'au 10 août ['13-yaz-se', '13-yaz-max']
+   fr | genis 6: 🏮 Fête des lanternes jusqu'au 5 novembre ['13-sonbahar-se', '13-sonbahar-max']
+== miss 29
+   Flix fr
+   FLIX TOYS fr
+   presents fr
+   VIP · 2x fr
+   Bonus fr
+   EN fr
+   FLIX fr
+   KICK · FLICK fr
+   FLIX RUSH fr
+   FLIX 3 2 1 fr
+   FR fr
+   App Store fr
+   KICK TEST fr
+   F fr
+   PATRON fr
+   KICK IT fr
+   FLICK IT fr
+   Mon fr
+   Mon usine fr
+   Mon usine est fr
+   Mon usine est au fr
+   Mon usine est au niveau fr
+   Mon usine est au niveau 20. fr
+   20. Et fr
+   20. Et la fr
+   20. Et la tienne fr
+   20. Et la tienne ? fr
+   Fête de la fr
+   neige fr
