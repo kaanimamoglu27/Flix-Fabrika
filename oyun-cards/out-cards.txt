@@ -1,0 +1,38 @@
+ok   kart-kucuk: card is 1080x1350
+ok   karne fits (568, 320) []
+ok   web: picture downloaded
+ok   card stays open after sharing
+ok   DEVAM closes it
+ok   kucuk: no page errors []
+ok   kart-orta: card is 1080x1350
+ok   karne fits (844, 390) []
+ok   web: picture downloaded
+ok   card stays open after sharing
+ok   DEVAM closes it
+ok   orta: no page errors []
+ok   kart-kucuk-en: card is 1080x1350
+ok   karne fits (568, 320) []
+ok   web: picture downloaded
+ok   card stays open after sharing
+ok   DEVAM closes it
+ok   kucuk-en: no page errors []
+ok   kart-buyuk-en: card is 1080x1350
+ok   karne fits (932, 430) []
+ok   web: picture downloaded
+ok   card stays open after sharing
+ok   DEVAM closes it
+ok   buyuk-en: no page errors []
+ok   kart-buyuk: card is 1080x1350
+ok   karne fits (932, 430) []
+ok   web: picture downloaded
+ok   card stays open after sharing
+ok   DEVAM closes it
+ok   buyuk: no page errors []
+ok   kart-dik: card is 1080x1350
+ok   karne fits (390, 844) []
+ok   web: picture downloaded
+ok   card stays open after sharing
+ok   DEVAM closes it
+ok   dik: no page errors []
+ok   old save: no page errors []
+37/37 passed

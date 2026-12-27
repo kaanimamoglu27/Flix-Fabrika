@@ -1,0 +1,13 @@
+ok   first start tr-TR opens in tr
+ok   first seconds: a goal is shown: Hindiden tüy al
+ok   first tr-TR: no page errors []
+ok   first start de-DE opens in de
+ok   first seconds: a goal is shown: Hol Federn vom Truthahn
+ok   first de-DE: no page errors []
+ok   first start pt-BR opens in en
+ok   first seconds: a goal is shown: Take feathers from the turkey
+ok   first pt-BR: no page errors []
+ok   first start en-US opens in en
+ok   first seconds: a goal is shown: Take feathers from the turkey
+ok   first en-US: no page errors []
+12/12 passed
