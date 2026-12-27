@@ -36,6 +36,7 @@ export let SV = (() => { const d = DEF(); try {
   const o2 = JSON.parse(localStorage.getItem('flix_fabrika2') || 'null');
   if (o2 && o2.v === 2) { d.money = (o2.money || 0) + 300; d.tut = (o2.tut || 0) >= 6 ? 99 : 0; d.made = o2.made || 0; d.del = o2.del || 0; if ((o2.unl || []).includes('asm2')) d.unl.push('ofis', 'mavi', 'asm2'); if ((o2.unl || []).includes('isci')) { d.unl.push('ik'); d.staff.tas = 1; } return d; }
 } catch {} return d; })();
+const GUN0 = { old: SV.unl.length > 0 || (SV.made || 0) > 0 || SV.lastSeen > 0, seen: SV.lastSeen || 0 }; // kayıt açıldığı andaki hâli
 export const save = () => { try { SV.lastSeen = Date.now(); localStorage.setItem(KEY, JSON.stringify(SV)); } catch {} };
 export const lv = (id) => SV.up[id] || 0;
 const has = (id) => SV.unl.includes(id);
@@ -1108,7 +1109,7 @@ function actPad(p) {
   if (p.id === 'robot') buildRobotDock();
   if (p.id === 'robot2') buildGarage();
 }
-function unlock(p) { SV.unl.push(p.id); reviewCount(); actPad(p); applyTiers(); SFX.milestone(); haptic(60); if (p.col) SV.gems += 5; toast(p.name + ' açıldı! ' + (p.fx || '') + (p.col ? ' · +5 💎' : '')); confetti(new THREE.Vector3(p.x, 0.5, p.z)); stepDecor(true); save(); refreshPads(); refreshHUD(); setTimeout(KARNE_AT.has(p.id) ? () => karneMilestone(p) : maybeInter, 1500); }
+function unlock(p) { SV.unl.push(p.id); if (window.FlixGun) FlixGun.step('bolum'); reviewCount(); actPad(p); applyTiers(); SFX.milestone(); haptic(60); if (p.col) SV.gems += 5; toast(p.name + ' açıldı! ' + (p.fx || '') + (p.col ? ' · +5 💎' : '')); confetti(new THREE.Vector3(p.x, 0.5, p.z)); stepDecor(true); save(); refreshPads(); refreshHUD(); setTimeout(KARNE_AT.has(p.id) ? () => karneMilestone(p) : maybeInter, 1500); }
 // büyük dönüm noktaları: reklam molası yerine fabrika karnesi önerilir
 const KARNE_AT = new Set(['bina', 'park', 'genis', 'ciftlik', 'bblok', 'cblok', 'muze', 'stadyum', 'anit']);
 
@@ -1193,7 +1194,7 @@ function ctSold(o) { if (!SV.ct || !tutDone()) return; const t = o.userData.type
   SV.ct.got++; if (SV.ct.got >= SV.ct.n) { const c = SV.ct; SV.money += c.rw; earned(c.rw); SV.gems += c.gem; SV.ctDone = (SV.ctDone || 0) + 1; reviewCount(); bumpMoney(); SFX.milestone(); haptic(60); toast('Sipariş tamam! +₺' + fmt(c.rw) + ' · +' + c.gem + ' 💎'); confetti(P.o.position.clone().setY(1.5)); SV.ct = null; save(); } }
 export const contract = () => SV.ct;
 let earnMin = 0;
-function payCash(v, pile = cashPile, from = new THREE.Vector3(4.0, 1.5, 14.2)) { v = Math.round(v); earnMin += v; earned(v); const n = Math.max(1, Math.min(10, Math.round(v / 6))); for (let k = 0; k < n; k++) { if (pile.full()) { SV.money += v / n; continue; } const o = makeItem('cash'); o.userData.v = v / n; scene.add(o); const to = pile.slot(pile.n); pile.items.push(o); o.position.copy(from); fly(o, o.position, to, 0.35 + k * 0.05); } SV.made += 1; }
+function payCash(v, pile = cashPile, from = new THREE.Vector3(4.0, 1.5, 14.2)) { v = Math.round(v); if (window.FlixGun) { FlixGun.step('sat'); FlixGun.step('satis'); FlixGun.round(); } earnMin += v; earned(v); const n = Math.max(1, Math.min(10, Math.round(v / 6))); for (let k = 0; k < n; k++) { if (pile.full()) { SV.money += v / n; continue; } const o = makeItem('cash'); o.userData.v = v / n; scene.add(o); const to = pile.slot(pile.n); pile.items.push(o); o.position.copy(from); fly(o, o.position, to, 0.35 + k * 0.05); } SV.made += 1; }
 
 // ---------------- joystick ----------------
 const joy = { on: false, ox: 0, oy: 0, x: 0, y: 0 }; const jb = $('#joy'), jk = $('#joyk');
@@ -1510,6 +1511,14 @@ function resolve(x, z) { x = Math.max(BOUNDS.x0 + 0.5, Math.min(BOUNDS.x1 - 0.5,
   initUI();
   camLook.set(P.o.position.x * 0.85, 0, P.o.position.z - 1.5); camGoal.copy(camLook); camera.position.copy(camLook).add(camOff); requestAnimationFrame(frame); document.body.classList.add('ready');
   offlinePopup();
+  // FLIX gün: ilk adımlar, geri dönene hoş geldin, günün hediyesi, dönem görünümü (flix-gun.js)
+  if (window.FlixGun && !ENDGAME) FlixGun.start({
+    menu: () => document.body.classList.contains('menu'), probe: '#mmPlay', at: ['#mmStats', 'beforebegin'], pill: 'margin:0 auto 10px;grid-column:2;grid-row:1;align-self:end', snow: '#mm', firstTop: '30%',
+    lang: () => window.FlixI18n ? FlixI18n.lang : 'tr', old: () => GUN0.old, seen: () => GUN0.seen, ic: '💎', first: 10, back: 15, days: [2, 2, 3, 3, 4, 4, 6],
+    give: (n) => { SV.gems += n; save(); refreshHUD(); document.querySelector('#mmGems').textContent = SV.gems + ' 💎'; }, sound: (k) => k === 'win' ? SFX.milestone() : SFX.unlock(),
+    look: {ink: '#0b2a5e', bg: '#fff7e8', accInk: '#0b2a5e', font: 'R,system-ui,sans-serif', disp: 'BC,sans-serif', canvas: "BC,'Arial Narrow',sans-serif"},
+    firstT: {tr: 'İLK SATIŞ TAMAM!', en: 'FIRST SALE!', fr: 'PREMIÈRE VENTE !', de: 'ERSTER VERKAUF!', es: '¡PRIMERA VENTA!', ar: 'أول بيع!'},
+    steps: [{id: 'sat', n: 1, t: {tr: 'İlk oyuncağını sat', en: 'Sell your first toy', fr: 'Vends ton premier jouet', de: 'Verkaufe dein erstes Spielzeug', es: 'Vende tu primer juguete', ar: 'بع أول لعبة لك'}}, {id: 'bolum', n: 2, t: {tr: '2 yeni yer aç', en: 'Open 2 new areas', fr: 'Ouvre 2 nouvelles zones', de: 'Eröffne 2 neue Bereiche', es: 'Abre 2 zonas nuevas', ar: 'افتح منطقتين جديدتين'}}, {id: 'satis', n: 15, t: {tr: '15 satış yap', en: 'Make 15 sales', fr: 'Fais 15 ventes', de: 'Mach 15 Verkäufe', es: 'Haz 15 ventas', ar: 'أنجز 15 عملية بيع'}}] });
   // test/bot hooks (setMoney etc.): never in the App Store build, unless the page is opened with ?debug
   if (!IS_NATIVE || /[?&]debug\b/.test(location.search)) window.__fb = { sfx: () => SFX.stats(), cfg: () => ({ PADS, COS, BONUS, COLS, UPS, SUPS, STAFF, TUT }), iconShot: (v = 'A', S = 1024) => { const sc = new THREE.Scene(); sc.environment = scene.environment; sc.environmentIntensity = 0.5;
       const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const x = cv.getContext('2d'); const bg = { A: ['#ff5a2a', '#e22511', '#8a0c05'], B: ['#ffd23a', '#ff8a1a', '#e22511'], C: ['#5ab8ff', '#1d5aa8', '#0b2a5e'] }[v];

@@ -23,6 +23,7 @@ for L in ('tr', 'en'):
     fs = [os.path.join(here, 'howto', 'w', '%s_%s.webp' % (L, n)) for n in ('tuy', 'makine', 'montaj', 'test', 'kasa', 'pad')]
     hw += 'window.HOWTO_%s=[%s];' % (L.upper(), ','.join('"data:image/webp;base64,%s"' % base64.b64encode(open(f, 'rb').read()).decode() for f in fs if os.path.exists(f)))
 html = html.replace('/*ADS*/', ads).replace('/*HOWTO*/', hw)
+html = html.replace('<script>/*SHARE*/</script>', '<script>/*SHARE*/</script>\n<script>/* FLIX gun */\n' + open(os.path.join(here, 'flix-gun.js'), encoding='utf-8').read() + '</script>')
 html = html.replace('/*INTRO*/', open(os.path.join(here, 'intro.html')).read()).replace('/*GAME*/', js).replace('/*SHARE*/', open(os.path.join(here, '..', 'app', 'www', 'flix-share.js'), encoding='utf-8').read()).replace('/*SES*/', open(os.path.join(here, 'flix-ses.js'), encoding='utf-8').read() + open(os.path.join(here, 'ses.js'), encoding='utf-8').read())
 # FLIX i18n (6 languages): ../i18n/flix-i18n.js + the translation table, right after the charset
 sys.path.insert(0, os.path.join(here, '..', 'i18n')); import apply_i18n
